@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>자기소개서 · ESG 커리어 맵</title>
+<title>자기소개서 · jinromap</title>
 <meta name="description" content="자기소개서를 직접 쓰고 강점 키워드, 빠른 점검, AI 코칭·제안·점검·피드백을 받습니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d6b5c">
 <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="ESG 커리어 맵">
+<meta name="apple-mobile-web-app-title" content="jinromap">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -41,9 +41,10 @@ details summary{cursor:pointer;font-weight:600;font-size:14px}
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <a class="brand" href="./">ESG 커리어 맵 <small>사회공헌백서 2022–2025 기반</small></a>
+  <a class="brand" href="./">jinromap <small>ESG 기업부터 자소서·면접까지</small></a>
   <nav class="nav" aria-label="주 메뉴">
     <a href="./">ESG 기업</a>
+    <a href="coach/">자소서 코치</a>
     <a href="experiences.html">경험 키워드</a>
     <a href="coverletter.html" aria-current="page">자기소개서</a>
     <a href="calendar.html">채용 달력</a>
@@ -259,7 +260,7 @@ function chatPrompt(l, mode) {
 
 function projectFile() {
   const s = strengths(P);
-  return [`# 자기소개서 코칭 프로젝트 자료`, `ESG 커리어 맵에서 ${new Date().toLocaleDateString('ko-KR')}에 내보낸 자료입니다.`, '',
+  return [`# 자기소개서 코칭 프로젝트 자료`, `jinromap에서 ${new Date().toLocaleDateString('ko-KR')}에 내보낸 자료입니다.`, '',
     `## 프로젝트 지침 (claude.ai 프로젝트의 "지침"에 붙여 넣으세요)`,
     `당신은 한국 기업·공공기관 채용의 자기소개서를 지도하는 커리어 코치입니다. 이 프로젝트에 올린 제 경험 자료를 바탕으로 코칭합니다.`, RULES,
     `- 대신 써 주기보다 제가 스스로 고칠 수 있게 질문하고 이끌어 주세요.`,
