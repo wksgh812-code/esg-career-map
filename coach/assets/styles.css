@@ -243,3 +243,11 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 /* 상단 바 버튼은 다른 jinromap 페이지와 같은 크기로 */
 .top-tools .btn { padding: 7px 14px; font-size: 14px; }
 .top-tools .btn.ghost { border-color: transparent; }
+
+/* 내 경험 (경험 키워드 데이터 보기) */
+a.btn.full { display: flex; justify-content: center; box-sizing: border-box; }
+.star-row { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.star-row b { color: var(--primary); font-size: 14px; }
+.star-row p { margin: 0; white-space: pre-wrap; }
+#expView h4 { margin: 16px 0 6px; font-size: 14px; }
+.exp-list li .badge { font-size: 11px; padding: 1px 7px; }

@@ -7,6 +7,9 @@ import { feedbackLocally } from './engine/feedback.js';
 import { interviewLocally } from './engine/interview.js';
 import { SOURCE_TYPES, typeName, normCompany, analyzeCompanyLocally } from './engine/company.js';
 import { extractPdfText } from './pdf.js';
+// 경험은 jinromap 공용 데이터('경험 키워드' 페이지와 같은 저장소)를 쓴다
+import * as profile from '../../assets/store.js';
+import { compName, compIdOf } from '../../assets/competencies.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,7 +24,8 @@ const fmtTime = (t) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', d
 
 // ================= 상태 =================
 let state = { apps: [], currentId: null, experiences: [], companies: [] };
-const COMPETENCIES = COMPETENCY_DICT.map((c) => c.name);
+let esgP = { experiences: [], letters: [], postings: [] };   // jinromap 공용 데이터 (경험 등)
+const myExps = () => (esgP.experiences || []).filter((e) => !e.example);
 let currentQ = null;
 let currentExp = null;
 let fetchedImages = [];     // URL 불러오기에서 찾은 공고 이미지
@@ -75,7 +79,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 
 // ================= 공통 =================
 function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  const t = $('#toast'); t.hidden = false; t.textContent = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
 }
 // AI 를 쓸 수 있으면 AI 로, 아니면(또는 실패하면) 기본 엔진으로
@@ -111,7 +115,7 @@ function renderAiBtn() {
 }
 $('#aiBtn').addEventListener('click', () => ai.openSettings(renderAiBtn));
 
-const counts = () => `지원서 ${state.apps.length}개, 경험 ${state.experiences.length}개, 기업 자료 ${state.companies.reduce((n, c) => n + (c.sources?.length || 0), 0)}개`;
+const counts = () => `지원서 ${state.apps.length}개, 기업 자료 ${state.companies.reduce((n, c) => n + (c.sources?.length || 0), 0)}개 (경험은 '경험 키워드'의 백업·복원에 들어 있습니다)`;
 async function renderStorage() {
   const info = await store.storageInfo();
   const where = info.backend === 'idb' ? '브라우저 저장소(IndexedDB)' : '브라우저 기본 저장소(localStorage, 약 5MB)';
@@ -146,9 +150,12 @@ $('#backupFile').addEventListener('change', async (e) => {
   try {
     const next = store.importJSON(await f.text());
     const n = next.state;
-    if (!confirm(`백업 파일(지원서 ${n.apps.length}개, 경험 ${n.experiences.length}개, 기업 자료 ${next.texts.size}개)로 현재 데이터를 바꿀까요?`)) return;
+    if (!confirm(`백업 파일(지원서 ${n.apps.length}개, 기업 자료 ${next.texts.size}개${n.experiences.length ? `, 경험 ${n.experiences.length}개는 '경험 키워드'로 합침` : ''})로 현재 데이터를 바꿀까요?`)) return;
     await store.replaceAll(n, next.texts);
-    state = n; textCache = next.texts; ensureApp(); currentQ = null; currentExp = null; renderAll();
+    state = n; textCache = next.texts; ensureApp(); currentQ = null; currentExp = null;
+    const moved = await migrateExperiences();   // 예전 백업에 들어 있던 경험은 '경험 키워드'로 합친다
+    if (moved) toast(`백업 속 경험 ${moved}개를 '경험 키워드'에 합쳤습니다.`);
+    renderAll();
     $('#backupMsg').textContent = `복원했습니다: ${counts()}`;
     renderStorage();
   } catch (err) { $('#backupMsg').textContent = '복원하지 못했습니다. ' + err.message; }
@@ -282,6 +289,7 @@ function renderAnalysis() {
   $('#aCompetencies').innerHTML = (an.competencies || []).map((c, i) => `
     <div class="comp ${esc(c.importance)}">
       <div class="comp-head"><strong>${i + 1}. ${esc(c.name)}</strong><span class="imp ${esc(c.importance)}">${IMP_LABEL[c.importance] || ''}</span></div>
+      ${c.category && c.category !== c.name ? `<div class="muted small">공용 역량: ${esc(c.category)}</div>` : ''}
       ${c.evidence ? `<div class="evidence">“${esc(c.evidence)}”</div>` : ''}
       <div class="chips">${(c.keywords || []).map((k) => `<span class="chip">${esc(k)}</span>`).join('')}</div>
       <p class="how">💡 ${esc(c.how_to_show)}</p>
@@ -415,7 +423,7 @@ function renderCoverage(currentText) {
   }
   const all = cur().questions.map((q) => q.answer).join('\n');
   $('#coverageList').innerHTML = (an.competencies || []).map((c, i) => {
-    const words = [...new Set([c.name.split('/')[0].trim(), ...(c.keywords || [])])];
+    const words = [...new Set([...c.name.split(/[\/·]/).map((w) => w.trim()).filter((w) => w.length >= 2), ...(c.keywords || [])])];
     const here = words.filter((w) => has(currentText, w));
     const need = $(`#needsView [data-need="${i}"]`);
     if (need) { need.classList.toggle('on', here.length > 0); need.title = here.length ? `이 문항에 드러남: ${here.join(', ')}` : '이 문항에서 아직 드러나지 않음'; }
@@ -473,37 +481,43 @@ $('#versionPanel').addEventListener('click', (e) => {
   }
 });
 
-// ---------- 추천 경험 ----------
-function expText(x) { return [x.title, x.role, x.s, x.t, x.a, x.r, ...(x.competencies || []), ...(x.tags || [])].join(' '); }
+// ---------- 추천 경험 (경험 키워드 데이터) ----------
+function expText(x) {
+  return [x.title, x.role, x.situation, x.task, x.action, x.result, ...(x.keywords || []).map((k) => k.kw), ...(x.competencies || []).map(compName)].join(' ');
+}
+/** 공고 역량(14개 중 어디인지)과 경험의 역량·키워드가 얼마나 겹치는지 */
 function scoreExp(x, an) {
   if (!an) return 0;
   let s = 0;
+  const text = expText(x);
   for (const c of an.competencies || []) {
-    if ((x.competencies || []).includes(c.name)) s += c.importance === 'high' ? 4 : 3;
-    if ((c.keywords || []).some((k) => has(expText(x), k))) s += 1;
+    const cid = compIdOf(c.category) || compIdOf(c.name);
+    if (cid && (x.competencies || []).includes(cid)) s += c.importance === 'high' ? 4 : 3;
+    else if (cid && (x.keywords || []).some((k) => k.comp === cid)) s += 2;
+    if ((c.keywords || []).some((k) => has(text, k))) s += 1;
   }
-  s += (an.keywords || []).filter((k) => has(expText(x), k)).length * 0.5;
+  s += (an.keywords || []).filter((k) => has(text, k)).length * 0.5;
   return s;
 }
 function renderExpSuggest() {
   const an = cur().analysis;
-  const exps = state.experiences.map((x) => ({ x, s: scoreExp(x, an) })).sort((a, b) => b.s - a.s);
+  const list = myExps();
+  const exps = list.map((x) => ({ x, s: scoreExp(x, an) })).sort((a, b) => b.s - a.s);
   const top = exps.filter((e) => e.s > 0).slice(0, 3);
   const shown = top.length ? top : exps.slice(0, 3);
-  $('#expSuggest').innerHTML = !state.experiences.length
-    ? '<p class="muted small">경험 은행에 경험을 정리해 두면 이 공고에 맞는 경험을 추천해 드려요. <a href="#" data-goto-bank>경험 추가하기</a></p>'
+  $('#expSuggest').innerHTML = !list.length
+    ? '<p class="muted small">상단 메뉴 <a href="../experiences.html">경험 키워드</a>에 경험을 정리해 두면 이 공고에 맞는 경험을 추천해 드려요.</p>'
     : shown.map(({ x, s }) => `
       <div class="exp-card">
         <b>${esc(x.title || '(제목 없음)')}</b> ${s > 0 ? `<span class="badge ai">적합도 ${Math.round(s)}</span>` : ''}
-        <div class="muted small">${esc((x.competencies || []).join(' · ') || x.period || '')}</div>
+        <div class="muted small">${esc((x.competencies || []).map(compName).join(' · ') || x.period || '')}</div>
         <button class="btn ghost" data-insert-exp="${x.id}">답변에 STAR 뼈대 넣기</button>
       </div>`).join('') + (top.length ? '' : '<p class="muted small">공고 역량과 겹치는 경험이 아직 없습니다.</p>');
 }
 $('#expSuggest').addEventListener('click', (e) => {
-  if (e.target.matches('[data-goto-bank]')) { e.preventDefault(); goto('bank'); return; }
   const id = e.target.dataset.insertExp; if (!id) return;
-  const x = state.experiences.find((v) => v.id === id); const q = getQ(); if (!x || !q) return;
-  const block = `[경험: ${x.title}]\n(상황) ${x.s || ''}\n(과제) ${x.t || ''}\n(행동) ${x.a || ''}\n(결과) ${x.r || ''}\n`;
+  const x = myExps().find((v) => v.id === id); const q = getQ(); if (!x || !q) return;
+  const block = `[경험: ${x.title}]\n(상황) ${x.situation || ''}\n(과제) ${x.task || ''}\n(행동) ${x.action || ''}\n(결과) ${x.result || ''}\n`;
   const ta = $('#qAnswer'); const pos = ta.selectionStart ?? q.answer.length;
   q.answer = q.answer.slice(0, pos) + (pos && q.answer[pos - 1] !== '\n' ? '\n' : '') + block + q.answer.slice(pos);
   save(); renderWriter(); toast('뼈대를 넣었습니다. 문장으로 다듬어 주세요.');
@@ -589,52 +603,56 @@ $('#interviewBtn').addEventListener('click', async () => {
   finally { busy(btn, false); }
 });
 
-// ================= 경험 은행 =================
-const EXP_FIELDS = [['#eTitle', 'title'], ['#ePeriod', 'period'], ['#eRole', 'role'], ['#eS', 's'], ['#eT', 't'], ['#eA', 'a'], ['#eR', 'r']];
-const getExp = () => state.experiences.find((x) => x.id === currentExp);
+// ================= 내 경험 ('경험 키워드'와 같은 데이터, 여기서는 보기만) =================
 function renderBank() {
-  if (!getExp()) currentExp = state.experiences[0]?.id || null;
-  $('#expList').innerHTML = state.experiences.map((x) => `
-    <li data-id="${x.id}" class="${x.id === currentExp ? 'active' : ''}">${esc(x.title || '(제목 없음)')}<small>${esc(x.period || '')}${x.competencies?.length ? ' · ' + esc(x.competencies.slice(0, 2).join(', ')) : ''}</small></li>`).join('')
-    || '<li class="muted">아직 경험이 없습니다.</li>';
-  const x = getExp();
-  $('#expEmpty').hidden = !!x; $('#expForm').hidden = !x;
+  const list = myExps();
+  if (!list.find((x) => x.id === currentExp)) currentExp = list[0]?.id || null;
+  $('#expCount').textContent = list.length ? `${list.length}개` : '';
+  const an = cur().analysis;
+  $('#expList').innerHTML = list.map((x) => {
+    const s = scoreExp(x, an);
+    return `<li data-id="${x.id}" class="${x.id === currentExp ? 'active' : ''}">${esc(x.title || '(제목 없음)')}${s > 0 ? ` <span class="badge ai">적합도 ${Math.round(s)}</span>` : ''}<small>${esc([x.type, x.period].filter(Boolean).join(' · '))}</small></li>`;
+  }).join('') || '<li class="muted">아직 경험이 없습니다.</li>';
+  const x = list.find((v) => v.id === currentExp);
+  $('#expEmpty').hidden = !!x; $('#expView').hidden = !x;
   if (!x) return;
-  for (const [sel, key] of EXP_FIELDS) $(sel).value = x[key] || '';
-  $('#eComps').innerHTML = [...new Set([...COMPETENCIES, ...(x.competencies || [])])].map((c) => `<button type="button" class="chip toggle ${(x.competencies || []).includes(c) ? 'on' : ''}" data-comp="${esc(c)}">${esc(c)}</button>`).join('');
+  const star = [['상황', x.situation], ['과제', x.task], ['행동', x.action], ['결과', x.result]];
+  $('#expView').innerHTML = `
+    <div class="summary-head">
+      <div><h2>${esc(x.title || '(제목 없음)')}</h2><p class="muted small">${esc([x.type, x.period, x.role].filter(Boolean).join(' · '))}</p></div>
+      <a class="btn" href="../experiences.html#${encodeURIComponent(x.id)}">경험 키워드에서 고치기 →</a>
+    </div>
+    ${star.map(([k, v]) => `<div class="star-row"><b>${k}</b><p>${v ? esc(v) : '<span class="muted">비어 있음</span>'}</p></div>`).join('')}
+    <h4>역량</h4><div class="chips">${(x.competencies || []).map((c) => `<span class="chip">${esc(compName(c))}</span>`).join('') || '<span class="muted small">연결된 역량이 없습니다.</span>'}</div>
+    <h4>키워드</h4><div class="chips">${(x.keywords || []).map((k) => `<span class="chip">${esc(k.kw)} <small>${esc(compName(k.comp))}</small></span>`).join('') || '<span class="muted small">키워드가 없습니다.</span>'}</div>
+    ${an ? `<p class="muted small" style="margin-top:12px">이 지원서 공고와의 적합도: <b>${Math.round(scoreExp(x, an))}</b> (공고가 요구하는 역량·키워드와 겹칠수록 높음)</p>` : ''}`;
 }
 $('#expList').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) { currentExp = li.dataset.id; renderBank(); } });
-$('#addExpBtn').addEventListener('click', () => {
-  const x = { id: uid(), title: '', period: '', role: '', s: '', t: '', a: '', r: '', competencies: [], updatedAt: Date.now() };
-  state.experiences.unshift(x); currentExp = x.id; save('experiences', x.id); renderBank(); $('#eTitle').focus();
-});
-for (const [sel, key] of EXP_FIELDS) {
-  $(sel).addEventListener('input', (e) => {
-    const x = getExp(); x[key] = e.target.value; x.updatedAt = Date.now(); save('experiences', x.id);
-    if (key === 'title' || key === 'period') renderBankListOnly();
-  });
+
+/** 통합 전 자소서 코치 '경험 은행'에만 있던 경험을 '경험 키워드' 데이터로 옮긴다 (한 번만) */
+async function migrateExperiences() {
+  const old = state.experiences || [];
+  if (!old.length) return 0;
+  const P = profile.load();
+  const have = new Set(P.experiences.map((e) => e.id));
+  let moved = 0;
+  for (const x of old) {
+    if (x.esgId || have.has(x.id)) continue;                       // 원래 경험 키워드에서 가져온 것은 이미 있음
+    if (!(x.title || x.s || x.t || x.a || x.r)) continue;            // 빈 경험
+    P.experiences.push({
+      id: x.id, title: x.title || '', type: '기타', period: x.period || '', role: x.role || '',
+      situation: x.s || '', task: x.t || '', action: x.a || '', result: x.r || '',
+      keywords: [], competencies: [...new Set((x.competencies || []).map(compIdOf).filter(Boolean))],
+      updatedAt: new Date(x.updatedAt || Date.now()).toISOString(),
+    });
+    moved++;
+  }
+  if (moved) profile.save(P);
+  esgP = profile.load();
+  state.experiences = []; state.experiencesMovedAt = Date.now();
+  await flush();
+  return moved;
 }
-function renderBankListOnly() {
-  const x = getExp(); const li = $(`#expList li[data-id="${x.id}"]`);
-  if (li) li.innerHTML = `${esc(x.title || '(제목 없음)')}<small>${esc(x.period || '')}</small>`;
-}
-$('#eComps').addEventListener('click', (e) => {
-  const c = e.target.dataset.comp; if (!c) return;
-  const x = getExp(); x.competencies ||= [];
-  x.competencies = x.competencies.includes(c) ? x.competencies.filter((v) => v !== c) : [...x.competencies, c];
-  e.target.classList.toggle('on'); save('experiences', x.id);
-});
-$('#importEsgBtn').addEventListener('click', async () => {
-  const list = await store.esgExperiences(state.experiences);
-  if (!list.length) return toast('가져올 경험이 없습니다. 상단 메뉴 "경험 키워드"에 정리한 경험을 가져옵니다(이미 가져온 것·예시 제외).');
-  if (!confirm(`경험 키워드에 정리한 경험 ${list.length}개를 경험 은행으로 가져올까요?`)) return;
-  state.experiences.unshift(...list); currentExp = list[0].id; save('experiences'); renderBank();
-  toast(`경험 ${list.length}개를 가져왔습니다.`);
-});
-$('#deleteExpBtn').addEventListener('click', () => {
-  const x = getExp(); if (!x || !confirm('이 경험을 삭제할까요?')) return;
-  state.experiences = state.experiences.filter((v) => v.id !== x.id); save('experiences', x.id); currentExp = null; renderBank();
-});
 
 // ================= 기업 심층 분석 =================
 const MAX_SRC_CHARS = 1_000_000;   // 자료 하나당 상한 (IndexedDB 라 넉넉함. 책 한 권 분량)
@@ -857,6 +875,7 @@ function renderCompanyResult() {
   const compAi = A ? A.competencies.map((x, i) => `
     <div class="comp ${esc(x.importance)}">
       <div class="comp-head"><strong>${i + 1}. ${esc(x.name)}</strong><span class="imp ${esc(x.importance)}">${IMP_LABEL[x.importance] || ''}</span></div>
+      ${x.category && x.category !== x.name ? `<div class="muted small">공용 역량: ${esc(x.category)}</div>` : ''}
       <p class="how">${esc(x.why)}</p>
       ${x.evidence.map((e) => `<div class="evidence"><span class="src-tag">${esc(e.source)}</span> “${esc(e.quote)}”</div>`).join('')}
       <p class="how">💡 ${esc(x.how_to_show)}</p>
@@ -964,6 +983,14 @@ function renderAll() {
     console.error(e);
     toast('저장된 데이터를 불러오지 못했습니다. 백업 파일이 있다면 "백업·복원"으로 복원해 주세요.');
   }
+  try {
+    await profile.ready();
+    esgP = profile.load();
+    const moved = await migrateExperiences();
+    if (moved) setTimeout(() => toast(`경험 은행의 경험 ${moved}개를 '경험 키워드'로 옮겼습니다. 이제 경험은 한곳에서 관리합니다.`), 400);
+  } catch (e) { console.error('경험 데이터를 불러오지 못했습니다', e); }
+  // 다른 탭(경험 키워드·마인드맵)에서 경험을 고치면 바로 반영
+  profile.onExternalChange(() => { esgP = profile.load(); renderExpSuggest(); if ($('#step-bank').classList.contains('active')) renderBank(); });
   ensureApp(); renderAll();
   if (store.backend === 'local') setSaveState('IndexedDB 를 쓸 수 없어 기본 저장소(약 5MB)에 저장합니다');
 })();

@@ -35,7 +35,7 @@ export function feedbackLocally({ limit, answer, analysis }) {
   else improvements.push('경험을 STAR(상황→과제→행동→결과) 구조로 정리하면 설득력이 높아집니다.');
 
   const coverage = (analysis?.competencies || []).map((c) => {
-    const words = [...new Set([c.name.split('/')[0], ...(c.keywords || [])])];
+    const words = [...new Set([...c.name.split(/[\/·]/).map((w) => w.trim()).filter((w) => w.length >= 2), ...(c.keywords || [])])];
     const found = words.filter((w) => w && text.includes(w));
     return {
       name: c.name,

@@ -2,6 +2,7 @@
 // 키는 이 브라우저에만 저장되며 어떤 서버로도 보내지지 않는다.
 // jinromap 의 다른 페이지(경험 키워드·자기소개서 등)와 같은 저장 이름을 써서 키·모델 설정을 함께 쓴다.
 import Anthropic from '../../vendor/anthropic-sdk-1.7.0.mjs';
+import { COMPETENCY_NAMES } from '../../assets/competencies.js';
 
 const KEY_NAME = 'ecm-ai-key';
 const MODEL_NAME = 'ecm-ai-model';
@@ -84,7 +85,7 @@ const obj = (properties) => ({ type: 'object', properties, required: Object.keys
 const ANALYSIS_SCHEMA = obj({
   company: str, position: str, summary: str,
   responsibilities: strArr, requirements: strArr, preferred: strArr, talent_profile: str,
-  competencies: { type: 'array', items: obj({ name: str, importance: { type: 'string', enum: ['high', 'medium', 'low'] }, evidence: str, keywords: strArr, how_to_show: str }) },
+  competencies: { type: 'array', items: obj({ name: str, category: { type: 'string', enum: COMPETENCY_NAMES }, importance: { type: 'string', enum: ['high', 'medium', 'low'] }, evidence: str, keywords: strArr, how_to_show: str }) },
   keywords: strArr, writing_tips: strArr,
 });
 const FEEDBACK_SCHEMA = obj({
@@ -107,6 +108,8 @@ const ANALYSIS_SYSTEM = `당신은 한국 기업 채용 담당자이자 자기�
   - evidence: 그 역량을 요구한다고 판단한 공고 속 근거 문장(원문 인용, 짧게)
   - keywords: 자소서에 녹이면 좋은 표현 2~5개
   - how_to_show: 자소서에서 이 역량을 어떤 종류의 경험으로, 어떻게 보여주면 좋은지 1~2문장
+  - category: 이 역량이 아래 14개 공용 역량 중 어디에 가장 가까운지 하나 (사용자의 경험 정리와 연결하는 데 쓰임)
+    ${COMPETENCY_NAMES.join(', ')}
 - keywords 는 자소서·면접에서 활용할 핵심 키워드 10~20개(기술 스택, 도메인 용어 포함).
 - talent_profile 은 공고에서 읽히는 인재상을 2~3문장으로 요약합니다. 공고에 명시된 인재상이 있으면 그것을 우선합니다.
 - writing_tips 는 이 공고에 지원할 때만 해당되는 구체적인 작성 전략 3~6개입니다. 일반론은 피합니다.
@@ -235,7 +238,7 @@ export async function fetchPosting(url) {
 const COMPANY_SCHEMA = obj({
   summary: str,
   competencies: { type: 'array', items: obj({
-    name: str, importance: { type: 'string', enum: ['high', 'medium', 'low'] }, why: str,
+    name: str, category: { type: 'string', enum: COMPETENCY_NAMES }, importance: { type: 'string', enum: ['high', 'medium', 'low'] }, why: str,
     evidence: { type: 'array', items: obj({ source: str, quote: str }) }, how_to_show: str }) },
   core_values: { type: 'array', items: obj({ value: str, meaning: str, source: str }) },
   company_language: { type: 'array', items: obj({ term: str, meaning: str, usage_tip: str }) },
@@ -254,6 +257,7 @@ const COMPANY_SYSTEM = `당신은 한국 기업 분석과 자기소개서 전략
 - source 에는 근거가 된 자료 종류 이름을 그대로 씁니다(예: "채용공고", "취업·면접 후기", "IR·사업보고서").
 - competencies: 5~8개, 중요도 순. 여러 종류의 자료에서 공통으로 드러날수록 중요도를 높입니다.
   why 는 왜 이 회사에 이 역량이 필요한지(사업·직무와 연결) 1~2문장, evidence 는 자료별 근거 인용 1~3개(짧게), how_to_show 는 자소서에서 보여 주는 방법.
+  category 는 아래 14개 공용 역량 중 가장 가까운 하나: ${COMPETENCY_NAMES.join(', ')}
 - core_values: 공식 인재상·핵심가치·일하는 방식. 공식 표현이 있으면 그대로 씁니다.
 - company_language: 이 회사가 자료 전반에서 반복해서 쓰는 고유한 표현·키워드 8~15개(사용자가 준 단어 빈도 표를 참고하되, 흔한 일반 명사보다 이 회사다운 말을 고릅니다).
   meaning 은 회사가 그 말을 어떤 뜻으로 쓰는지, usage_tip 은 자소서에서 어색하지 않게 녹이는 방법.

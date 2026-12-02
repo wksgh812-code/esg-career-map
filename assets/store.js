@@ -1,21 +1,9 @@
 // 경험·자기소개서 데이터 저장소. 모든 데이터는 이 브라우저(IndexedDB)에만 저장된다. (예전 localStorage 키: KEY)
 const KEY = 'ecm-profile-v1';
 
-export const COMPETENCIES = [
-  { id: 'problem', name: '문제해결', desc: '원인을 찾고 개선안을 만들어 해결' },
-  { id: 'collab', name: '소통·협업', desc: '의견을 조율하고 함께 성과를 냄' },
-  { id: 'lead', name: '리더십', desc: '방향을 제시하고 사람을 이끌고 키움' },
-  { id: 'plan', name: '기획·전략', desc: '목표를 세우고 실행 계획을 설계' },
-  { id: 'data', name: '분석·데이터', desc: '자료를 조사·분석해 근거를 만듦' },
-  { id: 'drive', name: '실행·성과', desc: '끝까지 추진해 측정 가능한 결과를 냄' },
-  { id: 'creative', name: '창의·혁신', desc: '새로운 방식이나 아이디어를 제안' },
-  { id: 'resp', name: '책임감·성실', desc: '맡은 일을 꾸준히, 약속대로 완수' },
-  { id: 'challenge', name: '도전·회복력', desc: '낯선 일에 도전하고 실패를 극복' },
-  { id: 'customer', name: '이해관계자 지향', desc: '고객·수혜자·파트너의 필요를 이해' },
-  { id: 'global', name: '글로벌', desc: '외국어·해외 경험·다문화 이해' },
-  { id: 'esg', name: 'ESG·사회적 가치', desc: '환경·사회 문제에 관심을 두고 실천' },
-];
-export const compName = id => (COMPETENCIES.find(c => c.id === id) || {}).name || id;
+// 역량 목록은 jinromap 전체가 같이 쓰는 assets/competencies.js 에 있다 (14개)
+import { COMPETENCIES, compName } from './competencies.js';
+export { COMPETENCIES, compName };
 
 export const EXP_TYPES = ['인턴·직무', '프로젝트·공모전', '동아리·학회', '봉사·사회공헌', '대외활동', '아르바이트', '학업·연구', '기타'];
 
@@ -52,6 +40,10 @@ export const KEYWORDS = [
   { kw: '지역사회', comp: 'esg', re: /지역|마을|농촌|소상공인|상생|전통시장/ },
   { kw: '취약계층 지원', comp: 'esg', re: /취약|장애|노인|어르신|아동|청소년|다문화 가정|저소득|자립준비/ },
   { kw: 'ESG 경영', comp: 'esg', re: /ESG|지속가능|SDGs|지배구조|윤리경영|사회적 가치/i },
+  { kw: '전공·실무 지식', comp: 'expertise', re: /전공|실무|현장 ?실습|인턴십|직무 ?교육|포트폴리오/ },
+  { kw: '자격·도구 활용', comp: 'expertise', re: /자격증|기사 ?자격|컴활|ADsP|SQLD|정보처리|툴을|프로그램을 활용|능숙/ },
+  { kw: '자기계발', comp: 'growth', re: /공부|학습|독학|스터디|강의를 듣|온라인 강의|배웠|익혔/ },
+  { kw: '피드백 수용', comp: 'growth', re: /피드백을 반영|조언을 듣|회고|돌아보|개선점을 찾/ },
 ];
 
 export function suggestKeywords(text, have = []) {

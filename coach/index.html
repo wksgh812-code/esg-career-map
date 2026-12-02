@@ -46,7 +46,7 @@
     <button class="step" data-step="company" role="tab"><b>3</b> 기업 분석</button>
     <button class="step" data-step="write" role="tab"><b>4</b> 자소서 작성</button>
     <button class="step" data-step="interview" role="tab"><b>5</b> 면접 대비</button>
-    <button class="step bank" data-step="bank" role="tab">📂 경험 은행</button>
+    <button class="step bank" data-step="bank" role="tab">📂 내 경험</button>
   </nav>
 
   <main>
@@ -265,37 +265,19 @@
       <div id="interviewList"></div>
     </section>
 
-    <!-- 경험 은행 -->
+    <!-- 내 경험 (jinromap 의 '경험 키워드'와 같은 데이터) -->
     <section id="step-bank" class="panel">
       <div class="bank-layout">
         <aside class="card">
-          <h3>내 경험</h3>
-          <p class="muted small">한 번 정리한 경험을 모든 지원서에서 재사용하세요.</p>
+          <h3>내 경험 <span id="expCount" class="muted small"></span></h3>
+          <p class="muted small">경험은 상단 메뉴 <b>경험 키워드</b>에서 한곳에 정리합니다. 여기서는 지원서에 쓸 경험을 골라 봅니다.</p>
           <ul id="expList" class="exp-list"></ul>
-          <button id="addExpBtn" class="btn ghost full">+ 경험 추가</button>
-          <button id="importEsgBtn" class="btn ghost full">경험 키워드에서 가져오기</button>
+          <a class="btn primary full" href="../experiences.html">+ 경험 키워드에서 새 경험 쓰기</a>
+          <a class="btn ghost full" href="../mindmap.html">경험 마인드맵 보기</a>
         </aside>
         <div class="card">
-          <div id="expEmpty" class="empty">왼쪽에서 경험을 추가하세요. 프로젝트, 인턴, 동아리, 아르바이트 등 무엇이든 좋습니다.</div>
-          <div id="expForm" hidden>
-            <div class="row">
-              <label class="grow">경험 제목<input id="eTitle" placeholder="예) 이커머스 동아리 재구매율 개선 프로젝트" /></label>
-              <label>기간<input id="ePeriod" placeholder="2025.03 ~ 2025.08" /></label>
-              <label>역할<input id="eRole" placeholder="데이터 분석 담당" /></label>
-            </div>
-            <label>S · 상황<textarea id="eS" rows="2" placeholder="어떤 상황이었나요?"></textarea></label>
-            <label>T · 과제<textarea id="eT" rows="2" placeholder="해결해야 할 문제나 목표는?"></textarea></label>
-            <label>A · 행동<textarea id="eA" rows="3" placeholder="내가 구체적으로 한 일은?"></textarea></label>
-            <label>R · 결과<textarea id="eR" rows="2" placeholder="결과와 수치, 배운 점은?"></textarea></label>
-            <div>
-              <span class="label">관련 역량</span>
-              <div id="eComps" class="chips"></div>
-            </div>
-            <div class="actions">
-              <span id="expSaveState" class="muted small"></span>
-              <button id="deleteExpBtn" class="btn ghost danger">경험 삭제</button>
-            </div>
-          </div>
+          <div id="expEmpty" class="empty">아직 정리한 경험이 없습니다. <a href="../experiences.html">경험 키워드</a>에서 프로젝트, 인턴, 동아리, 봉사, 아르바이트 등 경험을 STAR로 정리해 보세요.</div>
+          <div id="expView" hidden></div>
         </div>
       </div>
     </section>
