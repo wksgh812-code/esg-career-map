@@ -13,13 +13,16 @@
 | `coverletter.html` 자기소개서 | 직접 작성, 글자 수, 강점 키워드(본문 반영 여부), 빠른 점검, **내 Claude에서 코칭받기**(claude.ai 구독으로 대화, API 요금 없음) |
 
 ## 데이터와 AI
-- 경험과 자기소개서는 **사용자 브라우저(localStorage)에만** 저장됩니다. 서버나 이 저장소로 보내지지 않습니다. 다른 기기로 옮길 때는 상단 "백업·복원"을 쓰세요.
+- 경험·자기소개서·채용 공고는 **사용자 브라우저 안(IndexedDB)에만** 저장됩니다. 서버나 이 저장소로 보내지지 않습니다. 용량은 브라우저가 디스크 여유 공간에 따라 정하며 보통 수백 MB 이상입니다. 다른 기기로 옮기거나 사이트 데이터를 지울 때는 상단 "백업·복원"을 쓰세요.
+- 예전에 localStorage에 저장된 데이터는 처음 열 때 IndexedDB로 자동으로 옮겨집니다. AI 키·모델과 작은 화면 설정(정렬, 가이드 체크)만 localStorage에 남습니다.
+- "백업·복원" 창에서 저장 공간과 **영구 저장** 상태를 확인하고 켤 수 있습니다. 켜지면 디스크가 부족해도 브라우저가 자동으로 지우지 않습니다. 아이폰·맥 사파리는 홈 화면에 추가해서 쓰는 것이 안전합니다.
+- 같은 주소의 [자소서 코치](https://wksgh812-code.github.io/jaso-coach/)와 AI 키를 함께 쓰고, 자소서 코치의 경험 은행에서 이 사이트의 경험을 가져갈 수 있습니다.
 - 자기소개서 코칭은 **내 Claude에서 코칭받기**로 claude.ai 새 대화를 열어 구독 사용량으로 진행합니다. 사이트에서 API를 호출하지 않습니다.
 - 경험 키워드의 **AI 키워드 제안**만 사용자가 "AI 설정"에 입력한 **본인 Claude API 키**로 브라우저에서 Anthropic API를 직접 호출합니다(모델 선택 가능). 버튼을 누를 때만 경험 내용이 전송되며, 요금은 키의 계정에 부과됩니다.
 - 여러 사람에게 공개 서비스로 운영하려면 키를 숨기는 서버(예: Cloudflare Workers, Vercel Functions)를 두고 그쪽에서 API를 호출하도록 바꿔야 합니다.
 
 ## 파일
-- `assets/base.css`, `assets/store.js`, `assets/ai.js`: 공통 스타일, 데이터 저장, AI 연결
+- `assets/base.css`, `assets/store.js`, `assets/ai.js`: 공통 스타일, 데이터 저장(IndexedDB, 탭 간 동기화), AI 연결
 - `vendor/anthropic-sdk-1.7.0.mjs`: Anthropic TypeScript SDK 1.7.0 브라우저 번들 (Apache-2.0, `vendor/anthropic-sdk-LICENSE.txt`)
 - `programs.json`: 사회공헌 프로그램 데이터 1,417건
 

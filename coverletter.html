@@ -67,8 +67,10 @@ details summary{cursor:pointer;font-weight:600;font-size:14px}
 <datalist id="orgs"></datalist>
 
 <script type="module">
-import { COMPETENCIES, compName, load, save, uid, strengths, expSummary, toast, esc, setHeaderHeight, openBackup, ensureExamples, keywordUsed, dday, ddayLabel, statusName, downloadFile, copyText } from './assets/store.js';
+import { COMPETENCIES, compName, load, save, uid, strengths, expSummary, toast, esc, setHeaderHeight, openBackup, ensureExamples, keywordUsed, dday, ddayLabel, statusName, downloadFile, copyText, ready, onExternalChange, migrated, beforeHide } from './assets/store.js';
 
+await ready();   // IndexedDB 에서 불러오기 (예전 localStorage 데이터는 자동으로 옮김)
+if (migrated) setTimeout(() => toast('저장 방식을 바꿨습니다: 데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
 let P = load();
 let cur = null, ORG = null;
 const $ = s => document.querySelector(s);
@@ -94,6 +96,9 @@ function seedExample() {
   save(P);
 }
 seedExample();
+
+let flushLater = null;   // 입력 후 미뤄 둔 저장 (탭을 닫으면 바로 실행)
+beforeHide(() => flushLater && flushLater());
 
 function persist() { const ok = save(P); const st = $('#save-state'); if (st) st.textContent = ok ? '이 브라우저에 저장됨' : '저장 실패'; renderList(); }
 
@@ -158,7 +163,8 @@ function render() {
   const bind = (id, key, num) => $('#f-' + id).addEventListener('input', ev => {
     l[key] = num ? (parseInt(ev.target.value, 10) || 0) : ev.target.value; l.updatedAt = new Date().toISOString(); delete l.example;
     if (key === 'company') { $('#ttl').textContent = l.company || '새 자기소개서'; paintCSR(); }
-    $('#save-state').textContent = '저장 중…'; clearTimeout(bind.t); bind.t = setTimeout(persist, 400);
+    $('#save-state').textContent = '저장 중…'; clearTimeout(bind.t); bind.t = setTimeout(() => { bind.t = null; persist(); }, 400);
+    flushLater = () => { if (bind.t) { clearTimeout(bind.t); bind.t = null; persist(); } };
     paintMeter(); paintChecks(); paintStrength();
   });
   bind('company', 'company'); bind('role', 'role'); bind('question', 'question'); bind('limit', 'limit', true); bind('body', 'body');
@@ -375,7 +381,7 @@ $('#new-cl').onclick = () => {
   P.letters.push(l); save(P); location.hash = l.id; setTimeout(() => { const f = $('#f-company'); f && f.focus(); }, 0);
 };
 $('#backup').onclick = () => openBackup(P, np => { P = np; route(); });
-window.addEventListener('storage', ev => { if (ev.key === 'ecm-profile-v1') { P = load(); route(); } });
+onExternalChange(() => { P = load(); route(); });
 route();
 </script>
 </body>

@@ -1,4 +1,4 @@
-// 경험·자기소개서 데이터 저장소. 모든 데이터는 이 브라우저(localStorage)에만 저장된다.
+// 경험·자기소개서 데이터 저장소. 모든 데이터는 이 브라우저(IndexedDB)에만 저장된다. (예전 localStorage 키: KEY)
 const KEY = 'ecm-profile-v1';
 
 export const COMPETENCIES = [
@@ -66,18 +66,155 @@ export function suggestKeywords(text, have = []) {
 }
 
 const empty = () => ({ experiences: [], letters: [], postings: [], updatedAt: null });
+const valid = (p) => p && Array.isArray(p.experiences) && Array.isArray(p.letters);
+const fix = (p) => { if (!Array.isArray(p.postings)) p.postings = []; return p; };
+const readLS = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const stamp = (p) => Date.parse(p?.updatedAt || 0) || 0;
 
+// ---------------- 저장소 ----------------
+// 경험·자기소개서·공고는 IndexedDB('esg-career-map' DB, kv 저장소의 'profile')에 저장한다.
+// · 용량이 넉넉하다(보통 수백 MB 이상). localStorage(약 5MB)는 자소서 코치와 함께 쓰는 공간이라 AI 키·작은 설정만 둔다.
+// · 페이지는 시작할 때 await ready() 한 번만 기다리면, 그 뒤로는 예전처럼 load()/save() 를 동기로 쓴다.
+//   save() 는 메모리 사본을 바로 바꾸고 디스크 쓰기는 뒤에서 한다.
+// · 탭을 닫는 순간 쓰기가 끝나지 않았으면 작은 임시 사본(PENDING)을 localStorage 에 남겨 다음에 열 때 반영한다.
+// · 다른 탭에서 저장하면 BroadcastChannel 로 알려 onExternalChange 콜백이 다시 그린다.
+// · IndexedDB 를 쓸 수 없는 브라우저는 예전처럼 localStorage(KEY)에 저장한다.
+const DB_NAME = 'esg-career-map';
+const PENDING = 'ecm-profile-pending';
+let cache = empty();
+let backend = 'idb';
+let readyPromise = null;
+let writing = null, dirty = false;
+const channel = 'BroadcastChannel' in window ? new BroadcastChannel('ecm-profile') : null;
+const listeners = new Set();
+
+let dbPromise = null;
+function openDb() {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB 없음'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv'); };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { db.close(); dbPromise = null; };
+        if (!db.objectStoreNames.contains('kv')) {
+          // 누군가 저장소 없이 DB 만 만들어 둔 경우: 버전을 올려 저장소를 만든다
+          const v = db.version + 1; db.close();
+          const up = indexedDB.open(DB_NAME, v);
+          up.onupgradeneeded = () => up.result.createObjectStore('kv');
+          up.onsuccess = () => resolve(up.result);
+          up.onerror = () => reject(up.error);
+          return;
+        }
+        resolve(db);
+      };
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error('다른 탭이 저장소를 쓰고 있습니다.'));
+    });
+    dbPromise.catch(() => { dbPromise = null; });
+  }
+  return dbPromise;
+}
+async function idb(mode, fn) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const t = db.transaction('kv', mode, { durability: 'strict' });
+    const r = fn(t.objectStore('kv'));
+    t.oncomplete = () => resolve(r && r.result);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error || new Error('저장이 취소되었습니다.'));
+  });
+}
+
+/** 페이지 시작 때 한 번: IndexedDB 에서 불러오고, 예전 localStorage 데이터가 있으면 옮긴다 */
+export function ready() {
+  if (!readyPromise) readyPromise = (async () => {
+    try { await openDb(); }
+    catch (e) {
+      console.warn('IndexedDB 를 쓸 수 없어 localStorage 에 저장합니다.', e);
+      backend = 'local';
+      const p = readLS(KEY);
+      cache = valid(p) ? fix(p) : empty();
+      return;
+    }
+    let p = await idb('readonly', (s) => s.get('profile'));
+    const legacy = readLS(KEY);
+    if (valid(legacy) && !valid(p)) {          // 예전 데이터 옮기기
+      p = fix(legacy);
+      await idb('readwrite', (s) => s.put(p, 'profile'));
+      migrated = true;
+    }
+    if (legacy && valid(p)) { try { localStorage.removeItem(KEY); } catch (e) { /* 무시 */ } }
+    const pending = readLS(PENDING);
+    if (valid(pending) && stamp(pending) >= stamp(p)) {
+      p = fix(pending);
+      await idb('readwrite', (s) => s.put(p, 'profile'));
+    }
+    if (pending) { try { localStorage.removeItem(PENDING); } catch (e) { /* 무시 */ } }
+    cache = valid(p) ? fix(p) : empty();
+  })();
+  return readyPromise;
+}
+export let migrated = false;
+export const storageBackend = () => backend;
+
+/** 저장된 데이터의 사본 (페이지가 마음대로 고쳐도 save 전까지는 저장되지 않음) */
 export function load() {
-  try {
-    const p = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (p && Array.isArray(p.experiences) && Array.isArray(p.letters)) { if (!Array.isArray(p.postings)) p.postings = []; return p; }
-  } catch (e) { /* 저장소를 쓸 수 없는 환경 */ }
-  return empty();
+  return JSON.parse(JSON.stringify(cache));
 }
 export function save(p) {
   p.updatedAt = new Date().toISOString();
-  try { localStorage.setItem(KEY, JSON.stringify(p)); return true; } catch (e) { return false; }
+  cache = JSON.parse(JSON.stringify(p));
+  if (backend === 'local') {
+    try { localStorage.setItem(KEY, JSON.stringify(p)); notify(); return true; } catch (e) { return false; }
+  }
+  dirty = true;
+  if (!writing) writing = (async () => {
+    while (dirty) {
+      dirty = false;
+      try { await idb('readwrite', (s) => s.put(cache, 'profile')); }
+      catch (e) { console.error(e); toast('저장하지 못했습니다. "백업·복원"으로 백업 파일을 받아 두세요.'); break; }
+    }
+    writing = null;
+    notify();
+  })();
+  return true;
 }
+/** 다른 탭(또는 자소서 코치)이 저장했을 때 다시 그리기 */
+export function onExternalChange(fn) { listeners.add(fn); }
+function notify() { try { channel && channel.postMessage({ type: 'saved', at: Date.now() }); } catch (e) { /* 무시 */ } }
+if (channel) channel.onmessage = async () => {
+  if (backend !== 'idb' || dirty || writing) return;
+  try {
+    const p = await idb('readonly', (s) => s.get('profile'));
+    if (valid(p) && stamp(p) !== stamp(cache)) { cache = fix(p); listeners.forEach((fn) => fn()); }
+  } catch (e) { /* 무시 */ }
+};
+// localStorage 모드일 때의 탭 간 동기화 (예전 방식)
+window.addEventListener('storage', (ev) => {
+  if (backend === 'local' && ev.key === KEY) { const p = readLS(KEY); if (valid(p)) { cache = fix(p); listeners.forEach((fn) => fn()); } }
+});
+// 탭을 닫을 때: 페이지가 미뤄 둔 저장을 먼저 실행하고, 디스크 쓰기가 끝나지 않았으면 작은 임시 사본을 남긴다
+const hideHooks = new Set();
+/** 탭을 닫거나 숨길 때 실행할 함수 (예: 입력 후 0.4초 뒤로 미뤄 둔 저장을 바로 실행) */
+export function beforeHide(fn) { hideHooks.add(fn); }
+function hide() {
+  hideHooks.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
+  if (backend === 'idb' && (dirty || writing)) { try { localStorage.setItem(PENDING, JSON.stringify(cache)); } catch (e) { /* 무시 */ } }
+}
+window.addEventListener('pagehide', hide);
+document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
+
+/** 저장 공간 정보: { backend, quota(바이트), persisted } */
+export async function storageInfo() {
+  const out = { backend, quota: null, persisted: false };
+  try { const e = await navigator.storage.estimate(); out.quota = e.quota ?? null; } catch (e) { /* 무시 */ }
+  try { out.persisted = !!(await navigator.storage.persisted()); } catch (e) { /* 무시 */ }
+  return out;
+}
+export async function requestPersist() { try { return !!(await navigator.storage.persist()); } catch (e) { return false; } }
+
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // 경험 전체를 모아 강점 키워드·역량을 집계한다.
@@ -172,7 +309,10 @@ export function ensureExamples(p) {
 export function openBackup(p, onRestore) {
   const w = document.createElement('div'); w.className = 'modal';
   w.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="bk-t"><h2 id="bk-t">백업·복원</h2>
-    <p class="note">경험과 자기소개서는 이 브라우저에만 저장됩니다. 다른 기기로 옮기거나 브라우저 기록을 지우기 전에 백업 파일을 받아 두세요.</p>
+    <p class="note">경험과 자기소개서는 이 브라우저에만 저장됩니다. 다른 기기로 옮기거나 브라우저 기록·사이트 데이터를 지우기 전에 백업 파일을 받아 두세요.</p>
+    <p class="note" id="bk-store">저장 공간 확인 중…</p>
+    <div class="row"><button class="btn" id="bk-persist" type="button" hidden>영구 저장 켜기</button></div>
+    <p class="note">영구 저장을 켜면 디스크가 부족해도 브라우저가 이 사이트 데이터를 자동으로 지우지 않습니다. 아이폰·맥 사파리는 홈 화면에 추가해서 쓰면 오래 열지 않아도 지워지지 않습니다.</p>
     <div class="row"><button class="btn primary" id="bk-save" type="button">백업 파일 받기</button>
     <label class="btn" for="bk-file">백업 파일로 복원</label><input id="bk-file" type="file" accept="application/json,.json" hidden></div>
     <p class="note" id="bk-msg">현재 경험 ${p.experiences.length}개, 자기소개서 ${p.letters.length}개, 공고 ${(p.postings || []).length}개</p>
@@ -187,6 +327,17 @@ export function openBackup(p, onRestore) {
     const f = ev.target.files[0]; if (!f) return;
     try { const np = importJSON(await f.text()); save(np); w.querySelector('#bk-msg').textContent = `복원했습니다: 경험 ${np.experiences.length}개, 자기소개서 ${np.letters.length}개, 공고 ${np.postings.length}개`; onRestore && onRestore(np); }
     catch (err) { w.querySelector('#bk-msg').textContent = '복원하지 못했습니다. ' + err.message; }
+  };
+  const paintStore = async () => {
+    const i = await storageInfo();
+    const q = i.quota ? ` · 쓸 수 있는 공간 약 ${i.quota >= 1e9 ? (i.quota / 1e9).toFixed(1) + 'GB' : Math.round(i.quota / 1e6) + 'MB'}` : '';
+    w.querySelector('#bk-store').innerHTML = `저장 위치: ${i.backend === 'idb' ? '브라우저 저장소(IndexedDB)' : '브라우저 기본 저장소(localStorage, 약 5MB)'}${q}<br>영구 저장: <b>${i.persisted ? '켜짐' : '꺼짐'}</b>`;
+    w.querySelector('#bk-persist').hidden = i.persisted || !(navigator.storage && navigator.storage.persist);
+  };
+  paintStore();
+  w.querySelector('#bk-persist').onclick = async () => {
+    const ok = await requestPersist(); await paintStore();
+    toast(ok ? '영구 저장이 켜졌습니다' : '브라우저가 아직 허용하지 않았습니다. 자주 쓰거나 홈 화면에 추가하면 허용되는 경우가 많습니다');
   };
   w.querySelector('#bk-save').focus();
 }

@@ -109,8 +109,10 @@
 </div>
 
 <script type="module">
-import { load, save, uid, esc, toast, setHeaderHeight, openBackup, STATUSES, statusName, ymd, parseDeadline, dday, ddayLabel, downloadFile } from './assets/store.js';
+import { load, save, uid, esc, toast, setHeaderHeight, openBackup, STATUSES, statusName, ymd, parseDeadline, dday, ddayLabel, downloadFile, ready, onExternalChange, migrated } from './assets/store.js';
 
+await ready();   // IndexedDB 에서 불러오기 (예전 localStorage 데이터는 자동으로 옮김)
+if (migrated) setTimeout(() => toast('저장 방식을 바꿨습니다: 데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
 let P = load();
 const $ = s => document.querySelector(s);
 setHeaderHeight();
@@ -319,7 +321,7 @@ $('#next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth()
 $('#today').onclick = () => { view = new Date(now.getFullYear(), now.getMonth(), 1); selDay = ymd(now); renderGrid(); renderDay(); };
 $('#new').onclick = () => openEditor(null);
 $('#backup').onclick = () => openBackup(P, np => { P = np; render(); });
-window.addEventListener('storage', ev => { if (ev.key === 'ecm-profile-v1') { P = load(); render(); } });
+onExternalChange(() => { P = load(); render(); });
 
 // 기업명 자동완성
 const dl = document.createElement('datalist'); dl.id = 'orgs'; document.body.appendChild(dl);

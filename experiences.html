@@ -65,9 +65,11 @@
 </div>
 
 <script type="module">
-import { COMPETENCIES, compName, EXP_TYPES, suggestKeywords, load, save, uid, strengths, expText, expSummary, toast, esc, setHeaderHeight, ensureExamples, openBackup } from './assets/store.js';
+import { COMPETENCIES, compName, EXP_TYPES, suggestKeywords, load, save, uid, strengths, expText, expSummary, toast, esc, setHeaderHeight, ensureExamples, openBackup, ready, onExternalChange, migrated, beforeHide } from './assets/store.js';
 import { bindSettingsButton, hasKey, json, errorMessage } from './assets/ai.js';
 
+await ready();   // IndexedDB 에서 불러오기 (예전 localStorage 데이터는 자동으로 옮김)
+if (migrated) setTimeout(() => toast('저장 방식을 바꿨습니다: 데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
 let P = load();
 let cur = null;
 const $ = s => document.querySelector(s);
@@ -75,6 +77,9 @@ setHeaderHeight();
 bindSettingsButton($('#ai-set'), () => cur && renderEditor());
 
 ensureExamples(P);
+
+let flushLater = null;   // 입력 후 미뤄 둔 저장 (탭을 닫으면 바로 실행)
+beforeHide(() => flushLater && flushLater());
 
 function persist(msg) {
   const ok = save(P);
@@ -151,7 +156,8 @@ function renderEditor() {
     e[f] = ev.target.value; e.updatedAt = new Date().toISOString(); delete e.example;
     if (f === 'title') $('#ttl').textContent = e.title || '새 경험';
     $('#save-state').textContent = '저장 중…';
-    clearTimeout(t); t = setTimeout(() => { persist(); paintSugg(); }, 400);
+    clearTimeout(t); t = setTimeout(() => { t = null; persist(); paintSugg(); }, 400);
+    flushLater = () => { if (t) { clearTimeout(t); t = null; persist(); } };
   }));
   $('#del').onclick = () => {
     const b = $('#del');
@@ -224,7 +230,7 @@ $('#new-exp').onclick = () => {
   setTimeout(() => { const f = $('#f-title'); f && f.focus(); }, 0);
 };
 $('#backup').onclick = () => openBackup(P, np => { P = np; route(); });
-window.addEventListener('storage', ev => { if (ev.key === 'ecm-profile-v1') { P = load(); route(); } });
+onExternalChange(() => { P = load(); route(); });
 
 route();
 </script>

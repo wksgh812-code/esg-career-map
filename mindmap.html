@@ -118,8 +118,10 @@
 </div>
 
 <script type="module">
-import { COMPETENCIES, compName, load, save, strengths, esc, setHeaderHeight, ensureExamples, openBackup, toast } from './assets/store.js';
+import { COMPETENCIES, compName, load, save, strengths, esc, setHeaderHeight, ensureExamples, openBackup, toast, ready, onExternalChange, migrated } from './assets/store.js';
 
+await ready();   // IndexedDB 에서 불러오기 (예전 localStorage 데이터는 자동으로 옮김)
+if (migrated) setTimeout(() => toast('저장 방식을 바꿨습니다: 데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
 let P = ensureExamples(load());
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
@@ -420,7 +422,7 @@ $('#z-out').onclick = () => zoomAt(1 / 1.2, svg.clientWidth / 2, svg.clientHeigh
 $('#z-fit').onclick = fit;
 $('#backup').onclick = () => openBackup(P, np => { P = np; build(); draw(); fit(); renderPanel(); });
 window.addEventListener('resize', () => fit());
-window.addEventListener('storage', ev => { if (ev.key === 'ecm-profile-v1') { P = load(); build(); draw(); renderPanel(); } });
+onExternalChange(() => { P = load(); build(); draw(); renderPanel(); });
 
 build(); draw(); renderPanel();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); draw(); fit(); });
