@@ -7,7 +7,7 @@
 - 예전 두 사이트를 합친 것: **ESG 커리어 맵**(이 저장소의 원래 내용) + **자소서 코치**(`wksgh812-code/jaso-coach` 에서 `coach/` 로 옮김. 그 저장소는 이제 새 주소로 넘겨 주는 페이지만 있음).
 - 배포: GitHub Pages, main 브랜치 루트 → https://wksgh812-code.github.io/esg-career-map/ (빌드 없음, 푸시 후 1~2분).
 - **서버 없음.** 모든 데이터는 사용자 브라우저(IndexedDB)에만 있다. AI 는 사용자가 입력한 본인 Claude API 키로 브라우저에서 직접 호출하거나, claude.ai 새 대화를 열어 준다.
-- 안드로이드 앱(`android/`)은 위 주소를 띄우는 웹뷰. 웹을 고치면 앱에도 바로 반영되고, `android/**` 를 고칠 때만 Actions(`android.yml`)가 APK 를 다시 빌드·릴리스한다.
+- 휴대폰에서는 브라우저의 "홈 화면에 추가"(manifest.webmanifest)로 앱처럼 쓴다. 안드로이드 앱(APK)은 쓰지 않기로 해서 지웠다(필요하면 git 기록에서 되살릴 수 있음).
 
 ## 페이지와 파일
 | 메뉴 | 파일 | 비고 |
@@ -21,7 +21,7 @@
 | (이동) | `coverletter.html` | 예전 자기소개서 메뉴 → 자소서 코치로 넘김 |
 
 공용 모듈 (`assets/`):
-- `store.js` — **공용 저장소**(아래), 역량 키워드 사전 `KEYWORDS`, `strengths()`, 백업 창 `openBackup`, 채용 일정 도우미(`STATUSES`, `dday`, `ddayLabel`, `parseDeadline`), `newApp`/`newQuestion`, `toast`, `copyText`(안드로이드 브리지 대응), `downloadFile`.
+- `store.js` — **공용 저장소**(아래), 역량 키워드 사전 `KEYWORDS`, `strengths()`, 백업 창 `openBackup`, 채용 일정 도우미(`STATUSES`, `dday`, `ddayLabel`, `parseDeadline`), `newApp`/`newQuestion`, `toast`, `copyText`, `downloadFile`.
 - `competencies.js` — **공용 역량 14개**(id·이름·설명·공고 탐지 키워드·작성 방법·예전 이름 aliases), `compIdOf`(예전 이름 → id).
 - `claudechat.js` — "내 Claude에서 코칭받기"(문항 유형 `QTYPES`, 모드 `MODES`, `chatPrompt`, `openInClaude`, `projectFile`), 빠른 점검 `quickChecks`.
 - `ai.js` — 경험 키워드 페이지의 Claude 호출·AI 설정 창(`bindSettingsButton`).
@@ -93,7 +93,6 @@ npm run test:e2e
 
 ## 앞으로 할 만한 것 (사용자와 상의 후)
 - 채용 공고 API(고용24·잡알리오) 연동으로 기업 상세에 진행 중인 공고 표시
-- 안드로이드 앱 이름을 jinromap 으로 (strings.xml, APK 다시 빌드)
 - 자소서 맞춤법 검사, 지원서별 면접 모의 연습(음성), 합격 자소서 비교
 - 여러 기기 동기화(구글 드라이브 등에 백업 파일 자동 저장)
 - `jaso-coach` 저장소 보관(archive) — 사용자가 GitHub 에서 직접

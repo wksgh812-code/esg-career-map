@@ -3,7 +3,7 @@
 ESG·사회공헌 기업 정보에서 시작해 **공고·기업 분석 → 자기소개서 작성·첨삭 → 면접 대비**까지, 취업 준비를 한곳에서 하는 개인용 정적 웹사이트입니다.
 예전의 **ESG 커리어 맵**과 **자소서 코치** 두 사이트를 하나로 합쳤습니다.
 
-주소: **https://wksgh812-code.github.io/esg-career-map/** · 휴대폰에서는 "홈 화면에 추가"로 앱처럼 쓸 수 있고, 안드로이드 앱(APK)도 같은 사이트를 띄웁니다.
+주소: **https://wksgh812-code.github.io/esg-career-map/** · 휴대폰에서는 브라우저의 "홈 화면에 추가"로 앱처럼 쓸 수 있습니다.
 
 ## 메뉴
 | 메뉴 | 파일 | 기능 |
@@ -59,7 +59,6 @@ assets/base.css        공통 스타일
 programs.json          사회공헌 프로그램 데이터 1,417건 (data/ 에 원본과 추출 스크립트)
 vendor/                Anthropic SDK 1.7.0 브라우저 번들, pdf.js 4.10.38 (Apache-2.0)
 tests/e2e/             브라우저 테스트
-android/               안드로이드 앱(웹뷰) — android/ 가 바뀌면 GitHub Actions 가 APK 를 빌드
 CLAUDE.md              이 저장소에서 이어서 작업할 때의 안내 (구조·데이터·규칙·테스트·배포)
 ```
 

@@ -317,7 +317,6 @@ function route(){
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-copy]');if(!a)return;const n=a.dataset.copy,m=document.getElementById('copy-msg');
   const say=t=>{if(m)m.textContent=t};
-  if(window.AndroidBridge&&window.AndroidBridge.copy){window.AndroidBridge.copy(n);say(`'${n}'을(를) 복사했습니다. 열린 사이트의 검색창에 붙여 넣으세요.`);return}
   try{navigator.clipboard.writeText(n).then(()=>say(`'${n}'을(를) 복사했습니다. 열린 사이트의 검색창에 붙여 넣으세요.`),()=>say(`검색창에 '${n}'을(를) 입력하세요.`))}catch(err){say(`검색창에 '${n}'을(를) 입력하세요.`)}});
 let t;
 ['qn','qk'].forEach(id=>{const el=$('#'+id),key=id==='qn'?'n':'k';
