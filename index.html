@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>jinromap</title>
-<meta name="description" content="사회공헌백서 2022–2025년판에 실린 100대 기업·공공기관의 대표 사회공헌 프로그램과 채용공고 바로가기를 한곳에서 봅니다.">
+<meta name="description" content="ESG·사회공헌 기업 정보에서 시작해 공고·기업 분석, 자기소개서 작성·첨삭, 면접 준비, 경험 정리, 채용 일정까지 한곳에서.">
 <meta property="og:title" content="jinromap">
-<meta property="og:description" content="기업별 사회공헌 활동과 채용공고를 한곳에서">
+<meta property="og:description" content="ESG 기업부터 자소서·면접까지, 취업 준비를 한곳에서">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d6b5c">
@@ -16,287 +16,167 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/base.css">
 <style>
-/* Layout: 좌측 기업 색인(필터+목록) / 우측 기업 상세 문서. 모바일은 해시로 목록↔상세 전환 */
-:root{
-  --bg:#f5f7f6; --surface:#ffffff; --ink:#15201d; --muted:#5d6b67; --line:#dde4e1;
-  --accent:#0d6b5c; --accent-soft:#e2f0ec; --job:#a35a00; --job-soft:#fbefdf;
-  --font:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1513; --surface:#161e1b; --ink:#e4ece9; --muted:#93a39e; --line:#26322e;
-  --accent:#4fc2ac; --accent-soft:#16302a; --job:#f0a64a; --job-soft:#33260f; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f1513; --surface:#161e1b; --ink:#e4ece9; --muted:#93a39e; --line:#26322e;
-  --accent:#4fc2ac; --accent-soft:#16302a; --job:#f0a64a; --job-soft:#33260f; color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0}
-img{max-width:100%}
-html{height:100%}
-body{min-height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
-a{color:var(--accent)}
-button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.brand{font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;flex-direction:column;line-height:1.25}
-.nav{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.nav a{padding:6px 12px;border-radius:7px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap}
-.nav a:hover{color:var(--ink)}
-.nav a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .08);font-weight:600}
-.qbar{flex:1;display:flex;gap:8px;min-width:0;max-width:760px}
-.qf{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
-.qf:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.qf label{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-.qf input{flex:1;min-width:0;border:0;background:transparent;padding:10px 0;outline:none}
-.qclear{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:4px}
-mark{background:var(--job-soft);color:inherit;border-radius:3px;padding:0 1px}
-.hit{font-size:11px;color:var(--job);font-weight:600}
-.brand small{font-weight:400;font-size:12px;color:var(--muted)}
-.stat{margin-left:auto;display:flex;gap:18px;font-size:12px;color:var(--muted)}
-.stat b{font-family:var(--mono);font-weight:500;color:var(--ink);font-size:14px;margin-right:3px}
-.app{display:grid;grid-template-columns:minmax(300px,360px) 1fr;align-items:start}
-.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdr,64px));height:calc(100vh - env(safe-area-inset-top,0px) - var(--hdr,64px));height:calc(100dvh - env(safe-area-inset-top,0px) - var(--hdr,64px));border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.filters{padding:14px 16px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:transparent;padding:5px 12px;font-size:13px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
-select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer;color:var(--muted)}
-.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.count{font-size:12px;color:var(--muted)}
-.list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
-.item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;color:inherit}
-.item:hover{background:var(--bg)}
-.item[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
-.item .nm{font-weight:600}
-.item .sub{grid-column:1/-1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yrs{display:flex;gap:3px;align-self:center}
-.yr{font-family:var(--mono);font-size:10px;width:22px;text-align:center;border-radius:4px;padding:1px 0;border:1px solid var(--line);color:var(--muted)}
-.yr.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
-.main{min-width:0;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.doc{max-width:860px;margin:0 auto;display:grid;gap:28px}
-.back{display:none;font-size:14px;text-decoration:none}
-.eyebrow{font-size:12px;letter-spacing:.06em;color:var(--muted)}
-h1{font-size:30px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:17px;margin:0;display:flex;align-items:baseline;gap:8px;text-wrap:balance}
-h2 .n{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--muted)}
-.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
-.tag{border-radius:6px;padding:2px 8px;background:var(--accent-soft);color:var(--accent);font-size:12px}
-.tag.warn{background:var(--job-soft);color:var(--job)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.fact{background:var(--surface);padding:12px 14px}
-.fact dt{font-size:12px;color:var(--muted)}
-.fact dd{margin:2px 0 0;font-weight:600}
-.fact dd.num{font-family:var(--mono);font-weight:500;font-size:18px}
-section{display:grid;gap:12px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.tabs button{border:0;background:transparent;padding:6px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);font-size:14px}
-.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent);font-weight:600}
-.prog{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--line)}
-.prog:last-child{border-bottom:0}
-.prog h3{margin:0;font-size:15.5px}
-.prog p{margin:0;color:var(--ink);max-width:68ch}
-.prog .pm{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted)}
-.prog .pm span b{font-weight:500;color:var(--ink)}
-.prog .src{font-family:var(--mono);font-size:11px}
-.jobs{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
-.jobgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
-.joblink{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
-.joblink:hover{border-color:var(--job);background:var(--job-soft)}
-.joblink span{font-size:12px;color:var(--muted)}
-.note{font-size:12.5px;color:var(--muted);margin:0}
-.empty{color:var(--muted);padding:40px 0;text-align:center}
-.foot{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
-@media (max-width:760px){
-  .app{grid-template-columns:1fr}
-  .top{position:static}
-  .side{border-right:0;position:static;height:auto;overflow:visible}
-  .list{overflow:visible}
-  .qbar{flex-basis:100%;flex-direction:column;max-width:none}
-  .app.detail .side{display:none}
-  .app:not(.detail) .main{display:none}
-  .back{display:inline-block}
-  .stat{display:none}
-  h1{font-size:25px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.home{max-width:1180px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 48px;display:grid;gap:20px}
+.hero{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.hero h1{margin:4px 0 6px}
+.today{display:flex;gap:10px;flex-wrap:wrap}
+.today .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.today .stat b{display:block;font-size:24px;font-family:var(--mono)}
+.today .stat span{font-size:12.5px;color:var(--muted)}
+.today .stat.hot b{color:var(--bad)}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.card-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.item-row{display:grid;grid-template-columns:62px 1fr;gap:2px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);align-items:center}
+.item-row:hover{border-color:var(--accent);background:var(--bg)}
+.item-row .dd{grid-row:span 2;font-family:var(--mono);font-size:13px;font-weight:600;text-align:center;border-radius:8px;padding:6px 0;background:var(--bg)}
+.item-row .dd.hot{background:var(--bad-soft);color:var(--bad)}
+.item-row .dd.warm{background:var(--job-soft);color:var(--job)}
+.item-row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-row .sub{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qbars{display:grid;gap:4px;margin-top:4px}
+.qbar{display:grid;grid-template-columns:1fr 84px;gap:8px;font-size:12.5px;color:var(--muted);align-items:center;white-space:nowrap}
+.qbar .track{display:block;height:6px;background:var(--bg);border-radius:99px;overflow:hidden}
+.qbar>span:first-child{display:block}
+a.btn{text-decoration:none;color:var(--ink)}
+a.btn.primary{color:var(--surface)}
+.qbar .track i{display:block;height:100%;background:var(--accent)}
+.qbar .track i.over{background:var(--bad)}
+.status-bars{display:grid;gap:6px}
+.sbar{display:grid;grid-template-columns:76px 1fr 28px;gap:8px;align-items:center;font-size:13px}
+.sbar .track{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.sbar .track i{display:block;height:100%;background:var(--c)}
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.comp-cell{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;display:flex;justify-content:space-between;gap:6px}
+.comp-cell.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.comp-cell b{font-family:var(--mono)}
+.welcome ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.backup-warn{background:var(--job-soft);border-radius:10px;padding:10px 14px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+@media (max-width:760px){.cards{grid-template-columns:1fr}.top{position:static}}
 </style>
 </head>
 <body>
-
 <header class="top"><div class="top-in">
-  <div class="brand">jinromap <small>ESG 기업부터 자소서·면접까지</small></div>
+  <a class="brand" href="./">jinromap <small>ESG 기업부터 자소서·면접까지</small></a>
   <nav class="nav" aria-label="주 메뉴">
-    <a href="./" aria-current="page">ESG 기업</a>
+    <a href="./" aria-current="page">홈</a>
+    <a href="companies.html">ESG 기업</a>
+    <a href="calendar.html">채용 달력</a>
     <a href="coach/">자소서 코치</a>
     <a href="experiences.html">경험 키워드</a>
-    <a href="coverletter.html">자기소개서</a>
-    <a href="calendar.html">채용 달력</a>
     <a href="guide-market.html">채용 가이드</a>
   </nav>
-  <div class="qbar" role="search">
-    <div class="qf"><label for="qn">기업명</label><input id="qn" type="search" placeholder="예: 삼성전자, 한국전력" autocomplete="off"><button class="qclear" data-for="qn" aria-label="기업명 지우기" hidden>×</button></div>
-    <div class="qf"><label for="qk">키워드</label><input id="qk" type="search" placeholder="예: 탄소, 장애인, 장학" autocomplete="off"><button class="qclear" data-for="qk" aria-label="키워드 지우기" hidden>×</button></div>
+  <div class="top-tools">
+    <button class="btn ghost" id="backup" type="button">백업·복원</button>
+    <button class="btn" id="ai-set" type="button">AI 설정</button>
   </div>
-  <div class="stat"><span><b id="s-org">–</b>기업·기관</span><span><b id="s-prog">–</b>프로그램</span></div>
 </div></header>
 
-<div class="app" id="app">
-  <aside class="side" aria-label="기업 목록">
-    <div class="filters">
-      <div class="row">
-        <div class="seg" role="group" aria-label="구분">
-          <button data-type="기업" aria-pressed="true">기업</button>
-          <button data-type="공공기관" aria-pressed="false">공공기관</button>
-          <button data-type="" aria-pressed="false">전체</button>
-        </div>
-        <select id="sort" aria-label="정렬">
-          <option value="years">연속 등장순</option>
-          <option value="count">프로그램 많은 순</option>
-          <option value="name">가나다순</option>
-        </select>
-      </div>
-      <div class="chips" id="fields" aria-label="사업분야"></div>
-      <div class="count" id="count"></div>
-    </div>
-    <ul class="list" id="list"></ul>
-  </aside>
-  <main class="main" id="main"><div class="doc"><p class="empty">데이터를 불러오는 중…</p></div></main>
-</div>
+<main class="home" id="home">
+  <p class="empty">불러오는 중…</p>
+</main>
 
 <script>
-const EDS=[2022,2023,2024,2025];
-const FIELDS=['사회복지','교육','환경','지역상생','문화예술·체육','인재양성·일자리','보건의료','안전','주거·생활'];
-const NOTE={'한화오션':'2022년판은 대우조선해양','HD현대인프라코어':'2022년판은 현대두산인프라코어','동국제강':'2023년판은 동국홀딩스','삼성E&A':'구 삼성엔지니어링','HD현대미포':'구 현대미포조선'};
-const ESGKW=['ESG','지속가능','사회공헌','CSR'];
-let P=[],ORGS=[],state={n:'',k:'',type:'기업',sort:'years',field:'',cur:null,ed:null};
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-try{const s=JSON.parse(localStorage.getItem('ecm')||'{}');if(s.type!==undefined)state.type=s.type;if(s.sort)state.sort=s.sort}catch(e){}
-function save(){try{localStorage.setItem('ecm',JSON.stringify({type:state.type,sort:state.sort}))}catch(e){}}
-
-fetch('programs.json').then(r=>r.json()).then(d=>{P=d;build();renderFilters();renderList();route()}).catch(()=>{$('#main .doc').innerHTML='<p class="empty">데이터 파일을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p>'});
-
-function build(){
-  const m=new Map();
-  P.forEach(p=>{let o=m.get(p.org);if(!o){o={name:p.org,type:p.type,progs:[],eds:new Set(),raw:new Set(),fields:{}};m.set(p.org,o)}
-    o.progs.push(p);o.eds.add(p.edition);o.raw.add(p.org_raw);o.fields[p.field_std]=(o.fields[p.field_std]||0)+1;
-    p._t=(p.org+' '+p.program+' '+p.description+' '+p.field_std+' '+p.target_std).toLowerCase()});
-  ORGS=[...m.values()];
-  ORGS.sort((a,b)=>a.name.localeCompare(b.name,'ko')).forEach((o,i)=>{o.id='c'+(i+1);o.top=Object.entries(o.fields).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).filter(f=>f!=='미분류'&&f!=='기타').slice(0,3);o.last=Math.max(...o.eds)});
-  $('#s-org').textContent=ORGS.length.toLocaleString();$('#s-prog').textContent=P.length.toLocaleString();
-}
-function renderFilters(){
-  $('#fields').innerHTML=['', ...FIELDS].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${state.field===f}">${f||'모든 분야'}</button>`).join('');
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===state.type));
-  $('#sort').value=state.sort;
-}
-function filtered(){
-  const n=state.n.trim().toLowerCase().replace(/\s+/g,''),k=state.k.trim().toLowerCase();
-  let r=ORGS.filter(o=>{o.hits=k?o.progs.filter(p=>p._t.includes(k)).length:0;
-    return (!state.type||o.type===state.type)&&(!state.field||o.fields[state.field])&&(!n||o.name.toLowerCase().replace(/\s+/g,'').includes(n)||[...o.raw].some(x=>x.toLowerCase().replace(/\s+/g,'').includes(n)))&&(!k||o.hits>0)});
-  const s=state.sort;
-  r.sort((a,b)=>s==='name'?a.name.localeCompare(b.name,'ko'):s==='count'?b.progs.length-a.progs.length||a.name.localeCompare(b.name,'ko'):b.eds.size-a.eds.size||b.progs.length-a.progs.length||a.name.localeCompare(b.name,'ko'));
-  return r;
-}
-function renderList(){
-  const r=filtered();
-  const cond=[state.n&&`기업명 '${state.n}'`,state.k&&`키워드 '${state.k}'`].filter(Boolean).join(' · ');
-  $('#count').textContent=`${r.length}곳`+(cond?` · ${cond}`:'');
-  $('#list').innerHTML=r.length?r.map(o=>`<li><a class="item" href="#${o.id}" aria-current="${state.cur===o.id}">
-    <span class="nm">${esc(o.name)}</span>
-    <span class="yrs" aria-label="수록 연도">${EDS.map(e=>`<span class="yr ${o.eds.has(e)?'on':''}" title="${e}년판">${String(e).slice(2)}</span>`).join('')}</span>
-    <span class="sub">${state.k?`<span class="hit">키워드 일치 ${o.hits}건</span> · `:''}${o.progs.length}개 프로그램 · ${esc(o.top.join(', ')||'분야 미분류')}</span></a></li>`).join('')
-    :'<li class="empty">조건에 맞는 기업이 없습니다. 검색어나 분야를 바꿔 보세요.</li>';
-}
-function jobLinks(n){
-  const e=encodeURIComponent;
-  return [
-    ['사람인',`https://www.saramin.co.kr/zf_user/search?searchword=${e(n)}`,'전체 공고'],
-    ['사람인',`https://www.saramin.co.kr/zf_user/search?searchword=${e(n+' ESG')}`,'ESG 키워드'],
-    ['잡코리아',`https://www.jobkorea.co.kr/Search/?stext=${e(n)}`,'전체 공고'],
-    ['원티드',`https://www.wanted.co.kr/search?query=${e(n)}`,'전체 공고'],
-    ['링크드인',`https://www.linkedin.com/jobs/search/?keywords=${e(n+' ESG')}&location=${e('대한민국')}`,'ESG 키워드'],
-    ['자소설닷컴','https://jasoseol.com/','기업명 복사 후 이동',1],
-    ['슈퍼루키','https://www.superookie.com/','기업명 복사 후 이동',1],
-    ['고용24',`https://www.work24.go.kr/`,'공공 채용정보']
-  ];
-}
-function renderDetail(){
-  const o=ORGS.find(x=>x.id===state.cur);
-  const main=$('#main .doc');
-  if(!o){main.innerHTML=`<div><div class="eyebrow">시작하기</div><h1>왼쪽 목록에서 기업을 선택하세요</h1>
-    <p>사회공헌백서 2022–2025년판 부록에 실린 대표 사회공헌 프로그램과, 해당 기업의 채용공고 검색 바로가기를 보여 줍니다.</p></div>`;return}
-  const eds=[...o.eds].sort((a,b)=>b-a);
-  if(!state.ed||!o.eds.has(state.ed)){const kl=state.k.trim().toLowerCase();state.ed=(kl&&eds.find(e=>o.progs.some(p=>p.edition===e&&p._t.includes(kl))))||eds[0]}
-  const progs=o.progs.filter(p=>p.edition===state.ed);
-  const starts=o.progs.map(p=>+p.start_year).filter(Boolean);
-  const kw=state.k.trim();
-  const hl=t=>{const e=esc(t);if(!kw)return e;const re=new RegExp(esc(kw).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');return e.replace(re,m=>`<mark>${m}</mark>`)};
-  if(kw)progs.sort((a,b)=>(b._t.includes(kw.toLowerCase()))-(a._t.includes(kw.toLowerCase())));
-  main.innerHTML=`
-  <a class="back" href="#">← 목록으로</a>
-  <div>
-    <div class="eyebrow">${o.type==='기업'?'100대 기업':'공공기관'}${NOTE[o.name]?' · '+esc(NOTE[o.name]):''}</div>
-    <h1>${esc(o.name)}</h1>
-    <div class="meta">${o.top.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}
-      <span class="tag warn" title="백서에는 조직 정보가 없습니다">ESG·사회공헌 전담조직: 미확인</span></div>
-  </div>
-  <dl class="facts">
-    <div class="fact"><dt>백서 수록</dt><dd class="num">${o.eds.size}<small style="font-size:12px;color:var(--muted)"> / 4개년</small></dd></div>
-    <div class="fact"><dt>수록 프로그램</dt><dd class="num">${o.progs.length}</dd></div>
-    <div class="fact"><dt>가장 오래된 프로그램</dt><dd class="num">${starts.length?Math.min(...starts)+'년':'–'}</dd></div>
-    <div class="fact"><dt>원문 표기</dt><dd style="font-weight:400;font-size:13px">${esc([...o.raw].join(' / '))}</dd></div>
-  </dl>
-  <section aria-labelledby="h-csr">
-    <h2 id="h-csr">사회공헌 활동 <span class="n">${progs.length}건 · ${state.ed}년판(${state.ed-1}년 기준)</span></h2>
-    <div class="tabs" role="tablist">${eds.map(e=>`<button role="tab" data-ed="${e}" aria-selected="${e===state.ed}">${e}년판</button>`).join('')}</div>
-    <div>${progs.map(p=>`<article class="prog">
-      <h3>${hl(p.program)}</h3>
-      <div class="pm">${p.field_std?`<span>분야 <b>${esc(p.field_std)}</b></span>`:''}${p.target_std?`<span>대상 <b>${esc(p.target_std)}</b></span>`:''}
-        ${p.start_year?`<span>시작 <b>${p.start_year}</b></span>`:''}${p.esg?`<span>ESG <b>${p.esg}</b></span>`:''}${p.purpose?`<span>목적 <b>${esc(p.purpose)}</b></span>`:''}</div>
-      <p>${hl(p.description)}</p>
-      <div class="pm src">사회공헌백서 ${p.edition} 부록 p.${p.page}</div></article>`).join('')}</div>
-  </section>
-  <section class="jobs" aria-labelledby="h-job">
-    <div class="row" style="justify-content:space-between"><h2 id="h-job">채용공고</h2><a class="joblink" style="padding:6px 12px" href="calendar.html?company=${encodeURIComponent(o.name)}">+ 채용 달력에 추가</a></div>
-    <p class="note">시제품 단계라 실시간 공고 대신 채용 사이트로 연결합니다. 자소설닷컴·슈퍼루키는 누르면 기업명이 복사되니 사이트 검색창에 붙여 넣으세요. 사람인·고용24 오픈API를 연동하면 이 자리에 진행 중인 공고 목록(직무, 경력, 마감일)이 표시되고, ${ESGKW.join('·')} 관련 직무가 위에 강조됩니다.</p>
-    <div class="jobgrid">${jobLinks(o.name).map(([s,u,l,c])=>`<a class="joblink" href="${u}" target="_blank" rel="noopener"${c?` data-copy="${esc(o.name)}"`:''}>${s}<span>${l} ↗</span></a>`).join('')}</div>
-    <p class="note" id="copy-msg" role="status"></p>
-  </section>
-  <p class="foot">출처: 보건복지부·한국사회복지협의회 사회공헌센터 「사회공헌백서」 ${eds.slice().reverse().join('·')}년판 부록. 백서에 실린 대표 프로그램만 담았으며 기업의 전체 사회공헌 활동이 아닙니다. 사실과 다른 내용이 있을 수 있습니다.</p>`;
-  main.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{state.ed=+b.dataset.ed;renderDetail()});
-}
-function route(){
-  const id=location.hash.slice(1);
-  state.cur=ORGS.some(o=>o.id===id)?id:null;
-  $('#app').classList.toggle('detail',!!state.cur);
-  if(!state.cur&&window.innerWidth>760){const f=filtered()[0];if(f){state.cur=f.id}}
-  state.ed=null;renderList();renderDetail();
-  if(state.cur&&window.innerWidth<=760)window.scrollTo(0,0);
-}
-window.addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const a=e.target.closest('[data-copy]');if(!a)return;const n=a.dataset.copy,m=document.getElementById('copy-msg');
-  const say=t=>{if(m)m.textContent=t};
-  if(window.AndroidBridge&&window.AndroidBridge.copy){window.AndroidBridge.copy(n);say(`'${n}'을(를) 복사했습니다. 열린 사이트의 검색창에 붙여 넣으세요.`);return}
-  try{navigator.clipboard.writeText(n).then(()=>say(`'${n}'을(를) 복사했습니다. 열린 사이트의 검색창에 붙여 넣으세요.`),()=>say(`검색창에 '${n}'을(를) 입력하세요.`))}catch(err){say(`검색창에 '${n}'을(를) 입력하세요.`)}});
-let t;
-['qn','qk'].forEach(id=>{const el=$('#'+id),key=id==='qn'?'n':'k';
-  el.addEventListener('input',()=>{document.querySelector(`.qclear[data-for="${id}"]`).hidden=!el.value;clearTimeout(t);t=setTimeout(()=>{state[key]=el.value;state.ed=null;renderList();renderDetail()},150)})});
-document.querySelectorAll('.qclear').forEach(b=>b.onclick=()=>{const el=$('#'+b.dataset.for);el.value='';el.dispatchEvent(new Event('input'));el.focus()});
-const setHdr=()=>document.documentElement.style.setProperty('--hdr',document.querySelector('.top').offsetHeight+'px');
-setHdr();window.addEventListener('resize',setHdr);
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.type=b.dataset.type;save();renderFilters();renderList()});
-$('#sort').addEventListener('change',e=>{state.sort=e.target.value;save();renderList()});
-$('#fields').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.field=b.dataset.f;renderFilters();renderList()});
+// 통합 전 기업 상세 주소(./#c12)는 기업 목록으로
+if (/^#c\d+$/.test(location.hash)) location.replace('companies.html' + location.hash);
 </script>
+<script type="module">
+// 홈: 공용 저장소의 지원서·경험·기업 자료를 모아 오늘 할 일을 보여 준다
+import { ready, load, onExternalChange, openBackup, esc, toast, STATUSES, statusName, dday, ddayLabel, parseDeadline, strengths, COMPETENCIES, mergedNotice, migrated } from './assets/store.js';
+import { bindSettingsButton } from './assets/ai.js';
 
+const $ = (s) => document.querySelector(s);
+bindSettingsButton($('#ai-set'));
+await ready();
+if (mergedNotice || migrated) setTimeout(() => toast(mergedNotice || '데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
+let P = load();
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const STC = { interest: 'var(--muted)', writing: 'var(--job)', submitted: 'var(--accent)', passed: 'var(--good)', closed: 'var(--line)' };
+const appLink = (a, step = 'write') => `coach/#app=${encodeURIComponent(a.id)}&step=${step}`;
+const written = (a) => (a.questions || []).filter((q) => (q.answer || '').trim()).length;
+const myExps = () => P.experiences.filter((e) => !e.example);
+const lastBackup = () => { try { return Number(localStorage.getItem('jinromap-last-backup')) || 0; } catch (e) { return 0; } };
+
+function render() {
+  const apps = P.apps.filter((a) => a.company || a.title || a.postingText || written(a));
+  const active = apps.filter((a) => !['closed', 'passed'].includes(a.status));
+  const upcoming = active.filter((a) => a.deadline && dday(a.deadline) >= 0).sort((x, y) => x.deadline.localeCompare(y.deadline));
+  const soon = upcoming.filter((a) => dday(a.deadline) <= 7);
+  const writing = active.filter((a) => written(a) || a.status === 'writing').sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
+  const exps = myExps();
+  const st = strengths({ experiences: exps });
+  const byComp = Object.fromEntries(st.competencies.map((c) => [c.id, c.count]));
+  const cos = P.companies.filter((c) => (c.sources || []).length || c.analysis);
+  const empty = !apps.length && !exps.length && !cos.length;
+  const lb = lastBackup(), days = lb ? Math.floor((Date.now() - lb) / 86400000) : null;
+  const hasData = apps.length || exps.length;
+
+  $('#home').innerHTML = `
+  <section class="hero">
+    <div><div class="eyebrow">${new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
+      <h1>${empty ? 'jinromap에 오신 것을 환영합니다' : '오늘의 취업 준비'}</h1>
+      <p class="lead">ESG·사회공헌 기업 정보에서 시작해 공고·기업 분석, 자기소개서, 면접 준비, 경험 정리, 채용 일정까지 한곳에서 관리합니다. 모든 데이터는 이 브라우저에만 저장됩니다.</p></div>
+    <div class="today">
+      <div class="stat ${soon.length ? 'hot' : ''}"><b>${soon.length}</b><span>7일 안 마감</span></div>
+      <div class="stat"><b>${writing.length}</b><span>작성 중인 지원서</span></div>
+      <div class="stat"><b>${exps.length}</b><span>정리한 경험</span></div>
+    </div>
+  </section>
+  <div class="quick">
+    <a class="btn primary" href="coach/#new=1&step=posting">+ 새 지원서 (공고 분석부터)</a>
+    <a class="btn" href="calendar.html">채용 달력</a>
+    <a class="btn" href="experiences.html">+ 경험 정리</a>
+    <a class="btn" href="companies.html">ESG 기업 찾기</a>
+    <a class="btn ghost" href="guide-market.html">채용 가이드</a>
+  </div>
+  ${hasData && (days === null || days >= 14) ? `<div class="backup-warn"><span>${days === null ? '아직 백업 파일을 받은 적이 없습니다.' : `마지막 백업이 ${days}일 전입니다.`} 데이터는 이 브라우저에만 있으니 가끔 백업 파일을 받아 두세요.</span><button class="btn" type="button" id="backup2">백업 파일 받기</button></div>` : ''}
+  ${empty ? `<section class="panel welcome"><h2>이렇게 시작하세요</h2><ol>
+      <li><b>경험 정리</b> — <a href="experiences.html">경험 키워드</a>에서 프로젝트·인턴·동아리·봉사 경험을 상황·과제·행동·결과로 적고 역량을 연결하세요.</li>
+      <li><b>기업 고르기</b> — <a href="companies.html">ESG 기업</a>에서 사회공헌 활동을 보고 관심 기업을 정하세요. "+ 지원서 만들기"로 바로 시작할 수 있습니다.</li>
+      <li><b>공고 → 자소서</b> — <a href="coach/#new=1&step=posting">자소서 코치</a>에 공고를 넣으면 요구 역량을 분석하고, 내 경험을 추천하며 자기소개서를 함께 씁니다. 마감일은 채용 달력과 이 화면에 모입니다.</li></ol></section>` : ''}
+  <div class="cards">
+    <section class="panel">
+      <div class="panel-head"><h2>다가오는 마감</h2><a class="note" href="calendar.html">채용 달력 ›</a></div>
+      ${upcoming.length ? `<ul class="card-list">${upcoming.slice(0, 6).map((a) => {
+        const n = dday(a.deadline), d = parseDeadline(a.deadline);
+        return `<li><a class="item-row" href="${appLink(a)}"><span class="dd ${n <= 3 ? 'hot' : n <= 7 ? 'warm' : ''}">${ddayLabel(n)}</span>
+          <span class="nm">${esc(a.company || '기업 미입력')} · ${esc(a.title || a.position || '공고')}</span>
+          <span class="sub">${statusName(a.status)} · ${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${a.deadline.slice(11)} · 자소서 ${written(a)}/${(a.questions || []).length}</span></a></li>`;
+      }).join('')}</ul>` : '<p class="note">다가오는 마감이 없습니다. 지원서에 마감일을 넣으면 여기에 모입니다.</p>'}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>작성 중인 자기소개서</h2><a class="note" href="coach/#step=write">자소서 코치 ›</a></div>
+      ${writing.length ? `<ul class="card-list">${writing.slice(0, 5).map((a) => `<li><a class="item-row" href="${appLink(a)}" style="grid-template-columns:1fr">
+          <span class="nm">${esc(a.company || '기업 미입력')} · ${esc(a.position || a.title || '')}</span>
+          <span class="qbars">${(a.questions || []).slice(0, 4).map((q) => { const n = (q.answer || '').length, lim = q.limit || 0, pct = lim ? Math.min(100, n / lim * 100) : Math.min(100, n / 10);
+            return `<span class="qbar"><span><span class="track"><i class="${lim && n > lim ? 'over' : ''}" style="width:${pct}%"></i></span></span><span>${n}${lim ? '/' + lim : ''}자</span></span>`; }).join('')}</span></a></li>`).join('')}</ul>`
+        : '<p class="note">작성 중인 자기소개서가 없습니다.</p>'}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>지원 현황</h2><span class="note">지원서 ${apps.length}개</span></div>
+      <div class="status-bars">${STATUSES.map((s) => { const n = apps.filter((a) => (a.status || 'interest') === s.id).length; const max = Math.max(1, apps.length);
+        return `<div class="sbar" style="--c:${STC[s.id]}"><span>${s.name}</span><span class="track"><i style="width:${n / max * 100}%"></i></span><b class="num">${n}</b></div>`; }).join('')}</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>경험 현황</h2><a class="note" href="mindmap.html">마인드맵 ›</a></div>
+      <p class="note">역량마다 근거가 되는 경험 수입니다. 비어 있는 역량은 아직 증명할 경험이 없다는 뜻입니다.</p>
+      <div class="comp-grid">${COMPETENCIES.map((c) => `<div class="comp-cell ${byComp[c.id] ? 'on' : ''}" title="${esc(c.desc)}"><span>${esc(c.name)}</span><b>${byComp[c.id] || 0}</b></div>`).join('')}</div>
+      ${st.keywords.length ? `<div class="chips">${st.keywords.slice(0, 10).map((k) => `<span class="chip">${esc(k.kw)} <small>${k.count}</small></span>`).join('')}</div>` : ''}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>기업 분석</h2><a class="note" href="companies.html">ESG 기업 ›</a></div>
+      ${cos.length ? `<ul class="card-list">${cos.slice(0, 6).map((c) => `<li><a class="item-row" style="grid-template-columns:1fr" href="coach/#company=${encodeURIComponent(c.name)}&step=company">
+          <span class="nm">${esc(c.name)}</span><span class="sub">자료 ${(c.sources || []).length}개 · ${c.analysis ? `${c.analysis.ai ? 'AI' : '기본'} 분석 ${new Date(c.analysis.at).toLocaleDateString('ko-KR')}` : '아직 분석 전'}</span></a></li>`).join('')}</ul>`
+        : '<p class="note">아직 모은 기업 자료가 없습니다. 자소서 코치의 "기업 분석"에서 공고·후기·IR·홈페이지를 모아 분석하세요.</p>'}
+    </section>
+  </div>`;
+  const b2 = $('#backup2'); if (b2) b2.onclick = () => openBackup(P, (np) => { P = np; render(); });
+}
+$('#backup').onclick = () => openBackup(P, (np) => { P = np; render(); });
+onExternalChange(() => { P = load(); render(); });
+render();
+</script>
 </body>
 </html>

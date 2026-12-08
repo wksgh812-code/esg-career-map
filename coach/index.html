@@ -19,13 +19,13 @@
   <header class="top"><div class="top-in">
     <a class="brand" href="../">jinromap <small>ESG 기업부터 자소서·면접까지</small></a>
     <nav class="nav" aria-label="주 메뉴">
-      <a href="../">ESG 기업</a>
-      <a href="./" aria-current="page">자소서 코치</a>
-      <a href="../experiences.html">경험 키워드</a>
-      <a href="../coverletter.html">자기소개서</a>
-      <a href="../calendar.html">채용 달력</a>
-      <a href="../guide-market.html">채용 가이드</a>
-    </nav>
+    <a href="../">홈</a>
+    <a href="../companies.html">ESG 기업</a>
+    <a href="../calendar.html">채용 달력</a>
+    <a href="./" aria-current="page">자소서 코치</a>
+    <a href="../experiences.html">경험 키워드</a>
+    <a href="../guide-market.html">채용 가이드</a>
+  </nav>
     <div class="top-tools">
       <button id="backupBtn" class="btn ghost">백업·복원</button>
       <button id="aiBtn" class="btn">AI 설정</button>
@@ -58,6 +58,13 @@
           <label>기업명<input id="company" placeholder="예) 카카오" /></label>
           <label>지원 직무<input id="position" placeholder="예) 서비스 기획" /></label>
         </div>
+        <div class="row sched">
+          <label class="grow">공고명<input id="appTitle" placeholder="예) 2026 하반기 신입 공채" /></label>
+          <label>진행 상태<select id="appStatus"></select></label>
+          <label>접수 시작일<input id="appStart" type="date" /></label>
+          <label>마감 일시<span class="dl-pair"><input id="appDeadline" type="date" /><input id="appDeadlineTime" type="time" /></span></label>
+        </div>
+        <p class="muted small"><span id="ddayBadge" class="badge"></span> 마감일·상태는 <a href="../calendar.html">채용 달력</a>과 홈에 함께 표시됩니다.</p>
         <div class="url-row">
           <input id="postingUrl" placeholder="공고 URL — AI가 페이지를 읽어 본문만 옮깁니다 (AI 설정 필요)" />
           <button id="fetchUrlBtn" class="btn">URL 불러오기</button>
@@ -239,12 +246,31 @@
           <ul id="coverageList" class="coverage"></ul>
           <h3>키워드 사용</h3>
           <div id="keywordUse" class="chips"></div>
+          <h3>내 강점 키워드 <a class="muted small" href="../experiences.html">경험 관리</a></h3>
+          <div id="strengthUse" class="chips"></div>
           <hr />
-          <h3>추천 경험 <span class="muted small">경험 은행</span></h3>
+          <h3>빠른 점검</h3>
+          <ul id="quickChecks" class="checks"></ul>
+          <hr />
+          <h3>추천 경험 <span class="muted small">경험 키워드</span></h3>
           <div id="expSuggest"></div>
           <hr />
           <button id="feedbackBtn" class="btn primary full">이 문항 첨삭 받기</button>
           <div id="feedbackView"></div>
+          <hr />
+          <section class="cc" aria-labelledby="ccTitle">
+            <h3 id="ccTitle">내 Claude에서 코칭받기</h3>
+            <p class="muted small">claude.ai 구독 사용량으로 대화합니다(API 요금 없음). 문항·초안·고른 경험·강점 키워드·공고 분석을 정리해 새 대화로 엽니다.</p>
+            <div class="chips" id="ccModes"></div>
+            <p class="muted small" id="ccType"></p>
+            <span class="label">이 문항에 쓸 경험 <span class="muted small">(고르지 않으면 전체)</span></span>
+            <div class="chips" id="ccExps"></div>
+            <button id="ccOpen" class="btn primary full">Claude에서 열기 ↗</button>
+            <p class="muted small" id="ccStatus" role="status"></p>
+            <details id="ccDetails"><summary class="muted small">보낼 내용 보기</summary><textarea id="ccPreview" rows="8" readonly></textarea></details>
+            <button id="ccBack" class="btn ghost full">다듬은 글 가져오기</button>
+            <button id="ccProj" class="btn ghost full">claude.ai 프로젝트용 자료 받기</button>
+          </section>
         </aside>
       </div>
     </section>
@@ -283,10 +309,23 @@
     </section>
   </main>
 
+  <!-- Claude 에서 다듬은 글 가져오기 -->
+  <dialog id="pasteDialog">
+    <h2>Claude에서 다듬은 글 가져오기</h2>
+    <p class="muted small">Claude가 제안한 본문을 복사해 붙여 넣으세요. 그대로 쓰기보다 내 말투로 한 번 더 고치는 것을 권합니다. 바꾸기 전 본문은 버전 기록에 남습니다.</p>
+    <textarea id="pasteText" rows="10" placeholder="여기에 붙여 넣기"></textarea>
+    <p id="pasteCount" class="muted small">0자</p>
+    <div class="actions">
+      <button id="pasteCancel" class="btn ghost">취소</button>
+      <button id="pasteAppend" class="btn">본문 끝에 추가</button>
+      <button id="pasteReplace" class="btn primary">본문 바꾸기</button>
+    </div>
+  </dialog>
+
   <!-- 백업·복원 -->
   <dialog id="backupDialog">
     <h2>백업·복원</h2>
-    <p class="muted small">지원서·자소서·면접 메모·경험 은행·기업 자료는 <b>이 브라우저에만</b> 저장됩니다. 다른 기기로 옮기거나 브라우저 기록·사이트 데이터를 지우기 전에 백업 파일을 받아 두세요. 백업 파일에는 기업 자료 본문까지 모두 들어가고, AI 키는 들어가지 않습니다.</p>
+    <p class="muted small">경험·지원서(공고·자기소개서·면접 메모)·기업 자료는 모두 <b>이 브라우저에만</b> 저장됩니다. jinromap의 모든 메뉴가 같은 데이터를 쓰고, 백업 파일 하나에 전부 들어갑니다(기업 자료 본문 포함, AI 키 제외). 예전 ESG 커리어 맵·자소서 코치 백업도 복원할 수 있습니다(지금 데이터에 합쳐집니다).</p>
     <div class="storage-box">
       <p id="storageInfo" class="small">저장 공간 확인 중…</p>
       <button id="persistBtn" class="btn ghost" hidden>영구 저장 켜기</button>

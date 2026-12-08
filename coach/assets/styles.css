@@ -251,3 +251,19 @@ a.btn.full { display: flex; justify-content: center; box-sizing: border-box; }
 .star-row p { margin: 0; white-space: pre-wrap; }
 #expView h4 { margin: 16px 0 6px; font-size: 14px; }
 .exp-list li .badge { font-size: 11px; padding: 1px 7px; }
+
+/* 3단계: 공고 일정, Claude 코칭, 빠른 점검 */
+.row.sched { flex-wrap: wrap; } .row.sched > label { min-width: 140px; }
+.dl-pair { display: flex; gap: 6px; } .dl-pair input[type=time] { width: 120px; }
+.badge.hot { background: var(--danger-weak); color: var(--danger); }
+.checks { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; font-size: 13.5px; }
+.checks li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; align-items: start; }
+.checks .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--ok); }
+.checks .dot.warn { background: var(--warn); } .checks .dot.bad { background: var(--danger); }
+.cc .chips { margin: 6px 0; }
+.cc textarea { font-size: 12.5px; margin-top: 6px; }
+.chip.toggle.small { font-size: 12px; }
+.chip.kw.used { background: var(--ok-weak); color: var(--ok); }
+.chip.kw { background: var(--line); color: var(--muted); }
+
+a { color: var(--primary); }

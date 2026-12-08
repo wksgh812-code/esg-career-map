@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>채용 달력 · jinromap</title>
-<meta name="description" content="지원할 채용공고의 접수 시작일과 마감 일시를 달력으로 관리하고 자기소개서와 연결합니다.">
+<meta name="description" content="지원할 공고의 접수 시작일과 마감 일시를 달력으로 관리하고, 자소서 코치의 지원서(공고 분석·자기소개서·면접)와 연결합니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d6b5c">
 <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
@@ -73,11 +73,11 @@
 <header class="top"><div class="top-in">
   <a class="brand" href="./">jinromap <small>ESG 기업부터 자소서·면접까지</small></a>
   <nav class="nav" aria-label="주 메뉴">
-    <a href="./">ESG 기업</a>
+    <a href="./">홈</a>
+    <a href="companies.html">ESG 기업</a>
+    <a href="calendar.html" aria-current="page">채용 달력</a>
     <a href="coach/">자소서 코치</a>
     <a href="experiences.html">경험 키워드</a>
-    <a href="coverletter.html">자기소개서</a>
-    <a href="calendar.html" aria-current="page">채용 달력</a>
     <a href="guide-market.html">채용 가이드</a>
   </nav>
   <div class="top-tools">
@@ -110,10 +110,10 @@
 </div>
 
 <script type="module">
-import { load, save, uid, esc, toast, setHeaderHeight, openBackup, STATUSES, statusName, ymd, parseDeadline, dday, ddayLabel, downloadFile, ready, onExternalChange, migrated } from './assets/store.js';
+import { load, save, uid, esc, toast, setHeaderHeight, openBackup, STATUSES, statusName, ymd, parseDeadline, dday, ddayLabel, downloadFile, ready, onExternalChange, migrated, mergedNotice, newApp, newQuestion } from './assets/store.js';
 
 await ready();   // IndexedDB 에서 불러오기 (예전 localStorage 데이터는 자동으로 옮김)
-if (migrated) setTimeout(() => toast('저장 방식을 바꿨습니다: 데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
+if (mergedNotice || migrated) setTimeout(() => toast(mergedNotice || '저장 방식을 바꿨습니다: 데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
 let P = load();
 const $ = s => document.querySelector(s);
 setHeaderHeight();
@@ -124,15 +124,8 @@ let filter = 'active';
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const SRC = '「2026 하반기 채용 완벽정복 · 자소설닷컴」';
 
-// 처음 방문하면 예시 공고 하나 (수정하면 예시 표시가 사라짐)
-if (!P.postings.length && !P.seededPostings) {
-  P.seededPostings = true;
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 9), s = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 4);
-  P.postings.push({ id: uid(), example: true, company: 'SK텔레콤', title: '[예시] 신입 공채', role: 'ESG 사업 기획', start: ymd(s), deadline: ymd(d) + 'T18:00', url: '', memo: '예시 공고입니다. 눌러서 고치거나 삭제하세요.', status: 'writing', updatedAt: new Date().toISOString() });
-  save(P);
-}
-
-const letterOf = p => P.letters.filter(l => l.postingId === p.id);
+const letterOf = p => (p.questions || []);   // 이 지원서의 자기소개서 문항
+const written = p => letterOf(p).filter(q => (q.answer || '').trim());
 const persist = msg => { save(P); if (msg) toast(msg); render(); };
 
 function renderLegend() {
@@ -143,7 +136,7 @@ function renderLegend() {
 function matches(p) { return filter === 'all' ? true : filter === 'active' ? !['closed', 'passed'].includes(p.status) : p.status === filter; }
 
 function renderList() {
-  const items = P.postings.filter(matches).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
+  const items = P.apps.filter(matches).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
   const up = items.filter(p => (dday(p.deadline) ?? 0) >= 0), past = items.filter(p => (dday(p.deadline) ?? 0) < 0);
   $('#up-n').textContent = up.length;
   const li = p => {
@@ -152,16 +145,16 @@ function renderList() {
     const ls = letterOf(p);
     return `<li><button class="pitem" type="button" data-open="${p.id}"><span class="dd ${cls}">${ddayLabel(n) || '—'}</span>
       <span class="nm">${esc(p.company || '기업 미입력')} · ${esc(p.title || '공고')}</span>
-      <span class="sub"><span class="stchip" style="--c:var(--st-${p.status})">${statusName(p.status)}</span> ${d ? `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${p.deadline.slice(11)}` : '마감일 미입력'}${ls.length ? ` · 자소서 ${ls.length}` : ''}</span></button></li>`;
+      <span class="sub"><span class="stchip" style="--c:var(--st-${p.status})">${statusName(p.status)}</span> ${d ? `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${p.deadline.slice(11)}` : '마감일 미입력'}${written(p).length ? ` · 자소서 ${written(p).length}/${ls.length}` : ''}</span></button></li>`;
   };
-  $('#list').innerHTML = (up.length ? up.map(li).join('') : '<li class="empty">다가오는 마감이 없습니다. "+ 공고 추가"로 지원할 공고를 등록하세요.</li>')
+  $('#list').innerHTML = (up.length ? up.map(li).join('') : '<li class="empty">다가오는 마감이 없습니다. "+ 공고 추가"로 지원할 공고를 등록하세요. 자소서 코치에서 만든 지원서도 마감일을 넣으면 여기에 나옵니다.</li>')
     + (past.length ? `<li class="empty" style="text-align:left;padding:10px 16px 4px">지난 마감</li>` + past.reverse().map(li).join('') : '');
 }
 
 function eventsByDay() {
   const m = {};
   const add = (k, e) => (m[k] ||= []).push(e);
-  P.postings.forEach(p => {
+  P.apps.forEach(p => {
     if (p.deadline) add(p.deadline.slice(0, 10), { p, kind: 'dl' });
     if (p.start && p.start !== (p.deadline || '').slice(0, 10)) add(p.start, { p, kind: 'st' });
   });
@@ -197,7 +190,7 @@ function renderDay() {
   $('#daypanel').innerHTML = `<div class="panel-head"><h2>${m}월 ${d}일 (${wd})</h2><button class="btn" type="button" id="add-day">이날 마감으로 추가</button></div>
     <div class="daylist">${ev.length ? ev.map(({ p, kind }) => `<button class="pitem" type="button" data-open="${p.id}" style="border:1px solid var(--line);border-radius:10px">
       <span class="dd">${kind === 'dl' ? '마감' : '시작'}</span><span class="nm">${esc(p.company || '기업 미입력')} · ${esc(p.title || '공고')}</span>
-      <span class="sub"><span class="stchip" style="--c:var(--st-${p.status})">${statusName(p.status)}</span> ${kind === 'dl' ? p.deadline.slice(11) + ' 마감' : '접수 시작'}${p.role ? ' · ' + esc(p.role) : ''}</span></button>`).join('') : '<p class="note">이날 일정이 없습니다.</p>'}</div>`;
+      <span class="sub"><span class="stchip" style="--c:var(--st-${p.status})">${statusName(p.status)}</span> ${kind === 'dl' ? p.deadline.slice(11) + ' 마감' : '접수 시작'}${p.position ? ' · ' + esc(p.position) : ''}</span></button>`).join('') : '<p class="note">이날 일정이 없습니다.</p>'}</div>`;
   $('#add-day').onclick = () => openEditor(null, { deadline: selDay + 'T23:59' });
 }
 
@@ -212,12 +205,12 @@ function warnings(p) {
   const hm = p.deadline.slice(11);
   if (hm && hm < '23:00') out.push(['bad', `자정이 아니라 ${hm}에 마감합니다. 마감일 낮까지 제출하세요.`]);
   const ls = letterOf(p);
-  if (n != null && n >= 0 && n <= 7 && ['interest', 'writing'].includes(p.status) && !ls.some(l => (l.body || '').length > 0)) out.push(['bad', `마감 ${n === 0 ? '당일' : n + '일 전'}인데 작성한 자기소개서가 없습니다.`]);
+  if (n != null && n >= 0 && n <= 7 && ['interest', 'writing'].includes(p.status) && !ls.some(l => (l.answer || '').length > 0)) out.push(['bad', `마감 ${n === 0 ? '당일' : n + '일 전'}인데 작성한 자기소개서가 없습니다.`]);
   return out;
 }
 function openEditor(id, preset = {}) {
   const isNew = !id;
-  const p = isNew ? { id: uid(), company: '', title: '', role: '', start: '', deadline: '', url: '', memo: '', status: 'interest', ...preset } : { ...P.postings.find(x => x.id === id) };
+  const p = isNew ? newApp({ ...preset }) : { ...P.apps.find(x => x.id === id) };
   const [dd, dt] = (p.deadline || '').split('T');
   const w = document.createElement('div'); w.className = 'modal';
   w.innerHTML = `<form class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ed-t" style="max-width:600px">
@@ -225,25 +218,25 @@ function openEditor(id, preset = {}) {
     <div class="grid2">
       <label class="field"><span>기업·기관</span><input class="input" id="e-company" list="orgs" required value="${esc(p.company)}" placeholder="예: 삼성전자"></label>
       <label class="field"><span>공고명</span><input class="input" id="e-title" value="${esc(p.title)}" placeholder="예: 2026 하반기 신입 공채"></label>
-      <label class="field"><span>지원 직무</span><input class="input" id="e-role" value="${esc(p.role)}" placeholder="예: ESG 기획"></label>
+      <label class="field"><span>지원 직무</span><input class="input" id="e-role" value="${esc(p.position)}" placeholder="예: ESG 기획"></label>
       <label class="field"><span>상태</span><select class="select" id="e-status">${STATUSES.map(s => `<option value="${s.id}" ${s.id === p.status ? 'selected' : ''}>${s.name}</option>`).join('')}</select></label>
       <label class="field"><span>접수 시작일</span><input class="input" id="e-start" type="date" value="${esc(p.start)}"></label>
       <div class="field"><span>마감 일시 <small>시각까지 꼭 확인하세요</small></span><div class="row" style="flex-wrap:nowrap"><input class="input" id="e-dd" type="date" required value="${esc(dd || '')}"><input class="input" id="e-dt" type="time" value="${esc(dt || '23:59')}" style="width:120px"></div></div>
     </div>
-    <label class="field"><span>공고 링크</span><input class="input" id="e-url" type="url" value="${esc(p.url)}" placeholder="https://"></label>
+    <label class="field"><span>공고 링크</span><input class="input" id="e-url" type="url" value="${esc(p.postingUrl)}" placeholder="https://"></label>
     <label class="field"><span>메모</span><textarea class="textarea" id="e-memo" rows="2" style="min-height:0">${esc(p.memo)}</textarea></label>
     <div class="warn" id="e-warn"></div>
-    ${isNew ? '' : `<div class="field"><span>이 공고의 자기소개서</span><div class="letters">${letterOf(p).map(l => `<a href="coverletter.html#${l.id}">${esc(l.question || '문항 미입력')}<span>${(l.body || '').length}${l.limit ? '/' + l.limit : ''}자</span></a>`).join('') || '<span class="note">아직 없습니다.</span>'}</div>
-      <div><button class="btn" type="button" id="e-letter">+ 자기소개서 문항 만들기</button></div></div>`}
+    ${isNew ? '' : `<div class="field"><span>이 공고의 자기소개서 <small>자소서 코치에서 열립니다</small></span><div class="letters">${letterOf(p).map(q => `<a href="coach/#app=${encodeURIComponent(p.id)}&step=write&q=${encodeURIComponent(q.id)}">${esc(q.title || '문항 미입력')}<span>${(q.answer || '').length}${q.limit ? '/' + q.limit : ''}자</span></a>`).join('') || '<span class="note">아직 없습니다.</span>'}</div>
+      <div class="row"><button class="btn" type="button" id="e-letter">+ 자기소개서 문항 만들기</button><a class="btn ghost" href="coach/#app=${encodeURIComponent(p.id)}&step=posting">자소서 코치에서 공고 분석 →</a></div></div>`}
     <p class="ai-err" id="e-err"></p>
     <div class="row" style="justify-content:space-between">
-      <div>${isNew ? '' : '<button class="btn danger" type="button" id="e-del">삭제</button>'} ${p.url ? `<a class="btn ghost" href="${esc(p.url)}" target="_blank" rel="noopener">공고 열기 ↗</a>` : ''}</div>
+      <div>${isNew ? '' : '<button class="btn danger" type="button" id="e-del">삭제</button>'} ${p.postingUrl ? `<a class="btn ghost" href="${esc(p.postingUrl)}" target="_blank" rel="noopener">공고 열기 ↗</a>` : ''}</div>
       <div class="row"><button class="btn" type="button" id="e-cancel">취소</button><button class="btn primary" type="submit">저장</button></div>
     </div></form>`;
   document.body.appendChild(w);
   const f = w.querySelector('form'), g = s => w.querySelector(s);
-  const read = () => ({ ...p, company: g('#e-company').value.trim(), title: g('#e-title').value.trim(), role: g('#e-role').value.trim(), status: g('#e-status').value,
-    start: g('#e-start').value, deadline: g('#e-dd').value ? `${g('#e-dd').value}T${g('#e-dt').value || '23:59'}` : '', url: g('#e-url').value.trim(), memo: g('#e-memo').value });
+  const read = () => ({ ...p, company: g('#e-company').value.trim(), title: g('#e-title').value.trim(), position: g('#e-role').value.trim(), status: g('#e-status').value,
+    start: g('#e-start').value, deadline: g('#e-dd').value ? `${g('#e-dd').value}T${g('#e-dt').value || '23:59'}` : '', postingUrl: g('#e-url').value.trim(), memo: g('#e-memo').value });
   const paintWarn = () => { g('#e-warn').innerHTML = warnings(read()).map(([c, t]) => `<p class="${c}">${esc(t)}</p>`).join(''); };
   f.addEventListener('input', paintWarn); paintWarn();
   const close = () => w.remove();
@@ -254,8 +247,8 @@ function openEditor(id, preset = {}) {
     const v = read();
     if (!v.company) { g('#e-err').textContent = '기업·기관 이름을 입력하세요.'; return null; }
     if (!v.deadline) { g('#e-err').textContent = '마감일을 입력하세요.'; return null; }
-    delete v.example; v.updatedAt = new Date().toISOString();
-    const i = P.postings.findIndex(x => x.id === v.id); if (i >= 0) P.postings[i] = v; else P.postings.push(v);
+    delete v.example; v.updatedAt = Date.now();
+    const i = P.apps.findIndex(x => x.id === v.id); if (i >= 0) P.apps[i] = v; else P.apps.push(v);
     return v;
   };
   f.addEventListener('submit', ev => {
@@ -266,13 +259,14 @@ function openEditor(id, preset = {}) {
   if (!isNew) {
     g('#e-letter').onclick = () => {
       const v = commit(); if (!v) return;
-      const l = { id: uid(), company: v.company, role: v.role, question: '', limit: 1000, body: '', expIds: [], postingId: v.id, updatedAt: new Date().toISOString() };
-      P.letters.push(l); save(P); location.href = 'coverletter.html#' + l.id;
+      const q = newQuestion('', 1000);
+      const a = P.apps.find(x => x.id === v.id); a.questions = [...(a.questions || []), q];
+      save(P); location.href = `coach/#app=${encodeURIComponent(v.id)}&step=write&q=${encodeURIComponent(q.id)}`;
     };
     g('#e-del').onclick = ev => {
       const b = ev.currentTarget;
-      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = '한 번 더 누르면 삭제'; return; }
-      P.postings = P.postings.filter(x => x.id !== p.id); P.letters.forEach(l => { if (l.postingId === p.id) delete l.postingId; });
+      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = written(p).length ? `자소서 ${written(p).length}개도 함께 지워집니다. 한 번 더 누르면 삭제` : '한 번 더 누르면 삭제'; return; }
+      P.apps = P.apps.filter(x => x.id !== p.id);
       close(); persist('공고를 삭제했습니다');
     };
   }
@@ -286,14 +280,14 @@ function icsText() {
   const loc = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
   const day = s => s.replace(/-/g, '');
   const fold = line => { const out = []; let cur = ''; for (const ch of line) { if (new TextEncoder().encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; } out.push(cur); return out.join('\r\n'); };
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ESG Career Map//Recruit Calendar//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:채용 달력',
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//jinromap//Recruit Calendar//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:채용 달력',
     'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE'];
-  P.postings.filter(p => p.status !== 'closed' && p.deadline).forEach(p => {
+  P.apps.filter(p => p.status !== 'closed' && p.deadline).forEach(p => {
     const end = parseDeadline(p.deadline), begin = new Date(end.getTime() - 60 * 60000);
     const name = `${p.company}${p.title ? ' · ' + p.title : ''}`;
-    const desc = [p.role && `직무: ${p.role}`, `상태: ${statusName(p.status)}`, p.url && `공고: ${p.url}`, p.memo].filter(Boolean).join('\n');
+    const desc = [p.position && `직무: ${p.position}`, `상태: ${statusName(p.status)}`, p.postingUrl && `공고: ${p.postingUrl}`, p.memo].filter(Boolean).join('\n');
     L.push('BEGIN:VEVENT', `UID:${p.id}-deadline@esg-career-map`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Asia/Seoul:${loc(begin)}`, `DTEND;TZID=Asia/Seoul:${loc(end)}`,
-      `SUMMARY:${escT('[마감] ' + name)}`, `DESCRIPTION:${escT(desc)}`, ...(p.url ? [`URL:${escT(p.url)}`] : []),
+      `SUMMARY:${escT('[마감] ' + name)}`, `DESCRIPTION:${escT(desc)}`, ...(p.postingUrl ? [`URL:${escT(p.postingUrl)}`] : []),
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${escT('내일 마감: ' + name)}`, 'END:VALARM',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT3H', `DESCRIPTION:${escT('3시간 뒤 마감: ' + name)}`, 'END:VALARM', 'END:VEVENT');
     if (p.start) {
@@ -305,7 +299,7 @@ function icsText() {
   return L.map(fold).join('\r\n') + '\r\n';
 }
 $('#ics').onclick = () => {
-  const n = P.postings.filter(p => p.status !== 'closed' && p.deadline).length;
+  const n = P.apps.filter(p => p.status !== 'closed' && p.deadline).length;
   if (!n) { toast('내보낼 공고가 없습니다'); return; }
   downloadFile(`recruit-calendar-${ymd(new Date())}.ics`, icsText(), 'text/calendar;charset=utf-8');
   toast(`공고 ${n}개를 캘린더 파일로 받았습니다. 구글·애플 캘린더에서 가져오기 하세요`);
