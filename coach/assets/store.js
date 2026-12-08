@@ -8,7 +8,7 @@ export const backend = () => shared.storageBackend();
 /** → { state, texts: Map(자료 id → 본문), notice } */
 export async function init() {
   await shared.ready();
-  return { state: fromProfile(shared.load()), texts: await shared.allTexts(), notice: shared.mergedNotice };
+  return { state: fromProfile(shared.load()), texts: await allTexts(), notice: shared.mergedNotice };
 }
 export function fromProfile(P) {
   return { apps: P.apps, currentId: P.currentAppId, companies: P.companies };
@@ -21,7 +21,12 @@ export function saveProfile(state) {
 }
 export const putText = shared.putText;
 export const deleteText = shared.deleteText;
-export const allTexts = shared.allTexts;
+/** 기업 자료 본문만 (사회공헌 기획안 첨부 파일 'pf:…' 은 빼서 메모리를 아낀다) */
+export async function allTexts() {
+  const m = await shared.allTexts();
+  for (const k of [...m.keys()]) if (k.startsWith('pf:')) m.delete(k);
+  return m;
+}
 export const storageInfo = shared.storageInfo;
 export const requestPersist = shared.requestPersist;
 export const formatBytes = shared.formatBytes;

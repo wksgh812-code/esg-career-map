@@ -49,6 +49,9 @@ button,input,select{font:inherit;color:inherit}
 .nav a{padding:6px 13px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap}
 .nav a:hover{color:var(--ink)}
 .nav a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .08);font-weight:600}
+.subnav{display:flex;gap:4px}
+.subnav a{font-size:13px;padding:4px 10px;border-radius:999px;text-decoration:none;color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.subnav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .qbar{flex:1;display:flex;gap:8px;min-width:0;max-width:760px}
 .qf{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:0 14px}
 .qf:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -166,6 +169,7 @@ section{display:grid;gap:12px}
 <div class="app" id="app">
   <aside class="side" aria-label="기업 목록">
     <div class="filters">
+      <div class="subnav" aria-label="ESG 기업 보기"><a href="companies.html" aria-current="page">기업 정보</a><a href="proposals.html">내 사회공헌 기획 <span id="propn"></span></a></div>
       <div class="row">
         <div class="seg" role="group" aria-label="구분">
           <button data-type="기업" aria-pressed="true">기업</button>
@@ -197,7 +201,8 @@ let MY={apps:[],companies:[]},ST=null;
 const normCo=s=>String(s||'').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\s+/g,'').toLowerCase();
 const myApps=name=>MY.apps.filter(a=>normCo(a.company)===normCo(name));
 const myCompany=name=>MY.companies.find(c=>c.key===normCo(name));
-import('./assets/store.js').then(async m=>{ST=m;await m.ready();MY=m.load();m.onExternalChange(()=>{MY=m.load();renderList();renderDetail()});if(ORGS.length){renderList();renderDetail()}}).catch(e=>console.error(e));
+const myProps=name=>(MY.proposals||[]).filter(x=>normCo(x.company)===normCo(name));
+import('./assets/store.js').then(async m=>{ST=m;await m.ready();MY=m.load();const pn=()=>{document.getElementById('propn').textContent=(MY.proposals||[]).length||''};pn();m.onExternalChange(()=>{MY=m.load();pn();renderList();renderDetail()});if(ORGS.length){renderList();renderDetail()}}).catch(e=>console.error(e));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 try{const s=JSON.parse(localStorage.getItem('ecm')||'{}');if(s.type!==undefined)state.type=s.type;if(s.sort)state.sort=s.sort}catch(e){}
@@ -303,16 +308,19 @@ function mineSection(o){
   const words=an?((an.ai&&an.ai.company_language||[]).map(l=>l.term).concat(((an.local&&an.local.words&&(an.local.words.shared.length?an.local.words.shared:an.local.words.overall))||[]).map(w=>w.word))).filter((w,i,a)=>a.indexOf(w)===i).slice(0,12):[];
   return `<section class="mine" aria-labelledby="h-mine">
     <div class="row" style="justify-content:space-between"><h2 id="h-mine">내 준비</h2>
-      <div class="row"><a class="btn" href="coach/#company=${enc}&step=company">기업 분석하기 →</a><a class="btn primary" href="coach/#company=${enc}&new=1&step=posting">+ 지원서 만들기</a></div></div>
+      <div class="row"><a class="btn" href="coach/#company=${enc}&step=company">기업 분석하기 →</a><a class="btn" href="proposals.html#new=${enc}">+ 사회공헌 기획하기</a><a class="btn primary" href="coach/#company=${enc}&new=1&step=posting">+ 지원서 만들기</a></div></div>
     ${apps.length?`<div class="mine-apps">${apps.map(a=>{const w=(a.questions||[]).filter(q=>(q.answer||'').trim()).length;return `<a class="joblink" href="coach/#app=${encodeURIComponent(a.id)}&step=write"><b>${esc(a.title||a.position||'지원서')}</b><span>${ST?esc(ST.statusName(a.status)):''} · ${esc(dd(a))} · 자소서 ${w}/${(a.questions||[]).length}</span></a>`}).join('')}</div>`
       :'<p class="note">아직 이 기업 지원서가 없습니다. "+ 지원서 만들기"를 누르면 자소서 코치에서 공고 분석부터 시작합니다.</p>'}
     ${co?`<div class="mine-an"><p class="note">모은 기업 자료 ${(co.sources||[]).length}개${an?` · ${an.ai?'AI':'기본'} 분석 ${new Date(an.at).toLocaleDateString('ko-KR')}`:' · 아직 분석 전'}</p>
       ${an&&an.ai&&an.ai.summary?`<p>${esc(an.ai.summary)}</p>`:''}
       ${words.length?`<div class="meta">${words.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}</div><p class="note">이 기업이 자주 쓰는 말 (기업 분석 결과)</p>`:''}</div>`:''}
+    ${myProps(o.name).length?`<div class="mine-apps"><p class="note">내 사회공헌 기획안</p>${myProps(o.name).map(x=>`<a class="joblink" href="proposals.html#${encodeURIComponent(x.id)}"><b>${esc(x.title||'이름 없는 기획안')}</b><span>${esc(x.field||'분야 미정')}${(x.files||[]).length?` · 파일 ${x.files.length}`:''}</span></a>`).join('')}</div>`:''}
   </section>`;
 }
 function route(){
-  const id=location.hash.slice(1);
+  let id=location.hash.slice(1);
+  const byName=id&&ORGS.find(o=>o.name===decodeURIComponent(id));   // companies.html#기업명 도 받기 (사회공헌 기획에서 연결)
+  if(byName){id=byName.id;history.replaceState(null,'','#'+id)}
   state.cur=ORGS.some(o=>o.id===id)?id:null;
   $('#app').classList.toggle('detail',!!state.cur);
   if(!state.cur&&window.innerWidth>760){const f=filtered()[0];if(f){state.cur=f.id}}

@@ -64,6 +64,8 @@ a.tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgb(15 27 51 / .06)
 .row-a .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row-a .sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row-a.wide{grid-template-columns:1fr}
+.tile.full{grid-column:1/-1}
+.rows.cols{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .qbars{display:grid;gap:5px;margin-top:6px}
 .qbar{display:grid;grid-template-columns:1fr 84px;gap:8px;font-size:12px;color:var(--muted);align-items:center;white-space:nowrap}
 .track{display:block;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
@@ -211,6 +213,12 @@ function render() {
         <span class="nm">${esc(c.name)}</span><span class="sub">자료 ${(c.sources || []).length}개 · ${c.analysis ? `${c.analysis.ai ? 'AI' : '기본'} 분석 ${new Date(c.analysis.at).toLocaleDateString('ko-KR')}` : '아직 분석 전'}</span></a></li>`).join('')}</ul>`
       : '<p class="note">아직 모은 기업 자료가 없습니다. 자소서 코치의 "기업 분석"에서 공고·후기·IR·홈페이지를 모아 분석하세요.</p>'}</section>`;
 
+  const props = [...(P.proposals || [])].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const propTile = `<section class="tile full"><div class="head"><h2>사회공헌 기획</h2><a class="more" href="proposals.html">기획안 ${props.length}개 ›</a></div>
+    ${props.length ? `<ul class="rows cols">${props.slice(0, 3).map((x) => `<li><a class="row-a wide" href="proposals.html#${encodeURIComponent(x.id)}">
+        <span class="nm">${esc(x.title || '이름 없는 기획안')}</span><span class="sub">${esc(x.company || '기업 미입력')} · ${esc(x.field || '분야 미정')}${(x.files || []).length ? ` · 파일 ${x.files.length}` : ''}</span></a></li>`).join('')}</ul>`
+      : '<p class="note">기업에서 진행할 만한 사회공헌 프로그램을 기획해 두면 여기에 보입니다. <a href="proposals.html#new">첫 기획안 만들기 ›</a></p>'}</section>`;
+
   const go = (href, k, title, sub) => `<a class="tile go" href="${href}">${ico(k)}<div><b>${title}</b><div class="sub">${sub}</div></div></a>`;
   const quick = go('companies.html', 'bldg', 'ESG 기업', '사회공헌 292곳') + go('calendar.html', 'cal', '채용 달력', '마감·진행 상태')
     + go('experiences.html', 'star', '경험 정리', 'STAR·역량 연결') + go('guide-market.html', 'book', '채용 가이드', '시장·문항·실전');
@@ -220,7 +228,7 @@ function render() {
     <span class="note">데이터는 이 브라우저에만 있으니 가끔 백업 파일을 받아 두세요.</span></span>
     <button class="btn" type="button" id="backup2">백업 파일 받기</button></section>` : '';
 
-  $('#home').innerHTML = `<div class="bento">${hero}${empty ? welcome + quick : stats + deadlines + quick.split('</a>').slice(0, 2).join('</a>') + '</a>' + drafts + status + expTile + coTile + quick.split('</a>').slice(2, 4).join('</a>') + '</a>' + backupTile}</div>`;
+  $('#home').innerHTML = `<div class="bento">${hero}${empty ? welcome + quick + (props.length ? propTile : '') : stats + deadlines + quick.split('</a>').slice(0, 2).join('</a>') + '</a>' + drafts + status + expTile + coTile + quick.split('</a>').slice(2, 4).join('</a>') + '</a>' + propTile + backupTile}</div>`;
   const b2 = $('#backup2'); if (b2) b2.onclick = () => openBackup(P, (np) => { P = np; render(); });
 }
 $('#backup').onclick = () => openBackup(P, (np) => { P = np; render(); });

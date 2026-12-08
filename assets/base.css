@@ -44,6 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* 버튼·입력 */
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-ctl);padding:7px 13px;cursor:pointer;font-size:14px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+a.btn{text-decoration:none;color:var(--ink)}a.btn.primary{color:var(--surface)}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}

@@ -14,6 +14,7 @@
 |---|---|---|
 | 홈 | `index.html` | 대시보드. 예전 기업 상세 주소 `./#c12` 는 `companies.html#c12` 로 넘김 |
 | ESG 기업 | `companies.html` | 클래식 스크립트(모듈 아님). 공용 저장소는 `import('./assets/store.js')` 로 읽어 "내 준비" 표시 |
+| (ESG 기업 안) 사회공헌 기획 | `proposals.html` | 내가 기획한 사회공헌 프로그램(기업명·분야·대상·기간·예산·배경·내용·효과·기업 연결) + 첨부 파일. 상단 메뉴는 ESG 기업, `subnav` 로 기업 정보 ↔ 사회공헌 기획. `proposals.html#new=<기업명>` 새 기획안, `#<id>` 보기, `#<id>/edit` 편집. 기업의 사회공헌백서 프로그램을 참고로 보여 주고, "내 Claude에서 다듬기" |
 | 채용 달력 | `calendar.html` | 지원서(`apps`)의 start·deadline·status 를 보여 줌 |
 | 자소서 코치 | `coach/index.html`, `coach/assets/*` | 큰 SPA. 단계: posting·analysis·company·write·interview·bank |
 | 경험 키워드 | `experiences.html`, `mindmap.html` | 경험 편집은 여기서만 |
@@ -35,12 +36,14 @@
 IndexedDB `esg-career-map` (버전 2): `kv/'profile'` 에 전체 상태, `texts/<자료id>` 에 기업 자료 본문.
 
 ```
-profile (schema 3) = {
+profile (schema 4) = {
   experiences: [{ id, title, type, period, role, situation, task, action, result, keywords:[{kw, comp}], competencies:[역량id], example?, updatedAt }],
   apps:        [{ id, company, title(공고명), position, start, deadline:'YYYY-MM-DDTHH:MM', status, postingUrl, memo, postingText,
                   analysis, interview, questions:[{ id, title, limit, answer, versions[], feedback?, expIds[] }], updatedAt(ms) }],
   companies:   [{ id, key(normCompany), name, sources:[{ id, type, title, url, chars, addedAt, include }], includePosting, analysis, updatedAt }],
-  currentAppId, schema:3, coachMerged, seeded…, updatedAt(ISO)
+  proposals:   [{ id, company, title, field, target, period, budget, partner, status(idea|draft|done), background, content, effect, linkage,
+                  files:[{ id, name, type, size, addedAt }], createdAt, updatedAt(ms) }],   // 첨부 본문은 texts 'pf:<파일id>' = data URL
+  currentAppId, schema:4, coachMerged, seeded…, updatedAt(ISO)
 }
 ```
 
@@ -48,6 +51,7 @@ profile (schema 3) = {
 - 페이지는 시작할 때 `await ready()` 를 한 번 하고, 그다음 `load()`(깊은 사본)·`save(p)`(동기, 디스크는 뒤에서)를 쓴다.
 - `save(p)` 는 이 페이지가 `load()` 이후 **바꾸지 않은 컬렉션(experiences·apps·companies)은 저장소의 최신 값으로 유지**한다 → 여러 탭에서 각자 다른 것을 고쳐도 덮어쓰지 않음. 새 컬렉션을 profile 에 추가하면 `COLLECTIONS` 에도 넣을 것.
 - 다른 탭이 저장하면 `BroadcastChannel('ecm-profile')` → `onExternalChange(fn)` 으로 다시 그린다. 입력 후 미뤄 둔 저장은 `beforeHide(fn)` 에 등록해 탭을 닫을 때 실행한다.
+- 사회공헌 기획안 첨부 파일은 texts 에 `pf:<파일id>` → data URL(파일 하나 15MB까지)로 둔다. 자소서 코치의 `allTexts` 는 `pf:` 를 빼고 읽는다. 백업 파일에도 들어간다.
 - 큰 글(자료 본문)은 profile 에 넣지 말고 `putText/deleteText/allTexts` 로 `texts` 저장소에. profile 의 source 에는 `chars` 만.
 - **localStorage 에는 큰 데이터를 쓰지 않는다**(약 5MB, 사이트 전체 공유). 쓰는 것: AI 키 `ecm-ai-key`·모델 `ecm-ai-model`(sessionStorage 또는 localStorage), 탭을 닫을 때의 임시 사본 `ecm-profile-pending`, 작은 화면 설정(`ecm`, 가이드 체크), 마지막 백업 시각 `jinromap-last-backup`.
 - 예전 데이터 자동 합치기(`ready()` 안): ESG 커리어 맵 localStorage(`ecm-profile-v1`), 채용 달력 `postings`·자기소개서 `letters` → `apps`(`legacyToApps`), 자소서 코치 IndexedDB `jaso-coach`·`jc-profile-v1` → apps·companies·texts·경험(`mergeCoach`, `coachMerged` 로 한 번만). 이 코드는 예전 사용자를 위해 **지우지 말 것**.
@@ -67,7 +71,7 @@ profile (schema 3) = {
 - Claude API 코드를 고칠 때는 claude-api 스킬로 최신 사용법을 확인할 것.
 
 ## 디자인·화면 규칙
-- 모든 페이지의 상단 메뉴는 **같은 6개, 같은 순서**: 홈 · ESG 기업 · 채용 달력 · 자소서 코치 · 경험 키워드 · 채용 가이드. 현재 메뉴에 `aria-current="page"`. 페이지를 추가하면 9개 페이지의 `<nav class="nav">` 를 모두 고치고 `tests/e2e/site.e2e.cjs` 의 `PAGES`·`MENU` 도 고친다. 자소서 코치는 `../` 경로.
+- 모든 페이지의 상단 메뉴는 **같은 6개, 같은 순서**: 홈 · ESG 기업 · 채용 달력 · 자소서 코치 · 경험 키워드 · 채용 가이드. 현재 메뉴에 `aria-current="page"`. 페이지를 추가하면 10개 페이지의 `<nav class="nav">` 를 모두 고치고 `tests/e2e/site.e2e.cjs` 의 `PAGES`·`MENU` 도 고친다. 자소서 코치는 `../` 경로.
 - 휴대폰 폭(390px)에서 가로로 넘치면 안 된다(테스트가 확인).
 - 사용자에게 보이는 문구는 쉬운 한국어. 버튼은 무엇이 일어나는지 말한다.
 - 색감은 **남색·흰색**: 강조 `--accent:#1b2f5e`(남색), 배경 `--bg:#f2f4f8`, 카드 흰색. 다크 모드는 깊은 남색 배경(`#0a1120`)에 밝은 남청색 강조(`#8eaaf0`). 경고·마감은 주황(`--job`)·빨강(`--bad`)만 예외로 쓴다.

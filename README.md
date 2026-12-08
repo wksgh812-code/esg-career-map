@@ -10,6 +10,7 @@ ESG·사회공헌 기업 정보에서 시작해 **공고·기업 분석 → 자�
 |---|---|---|
 | 홈 | `index.html` | 7일 안 마감, 다가오는 마감, 작성 중인 자기소개서, 지원 현황, 역량별 경험 현황, 기업 분석 현황, 백업 알림, 처음 온 사람 안내 |
 | ESG 기업 | `companies.html` | 사회공헌백서 2022–2025 기업·공공기관 292곳의 대표 사회공헌 프로그램 1,417건, 채용 사이트 바로가기, **내 준비**(이 기업 지원서·기업 분석 요약, 지원서 만들기·기업 분석 바로가기) |
+| └ 사회공헌 기획 | `proposals.html` | ESG 기업 메뉴 안. 기업명과 진행할 만한 사회공헌 프로그램을 기획해 저장(분야·대상·기간·예산·배경·내용·성과 지표·기업과의 연결), 기획서·사진 파일 올리기(이 브라우저에만 저장), 그 기업의 기존 사회공헌(백서) 참고, 글·인쇄로 내보내기, 내 Claude에서 다듬기 |
 | 채용 달력 | `calendar.html` | 지원서의 접수 시작·마감 일시를 달력과 D-day 목록으로, 진행 상태, 마감 경고, 문항을 자소서 코치로 열기, 구글·애플 캘린더용 .ics |
 | 자소서 코치 | `coach/` | 지원서 하나 = 공고 하나. ① 공고 입력(텍스트·URL·이미지, 마감·상태) ② 공고 분석(요구 역량) ③ 기업 분석(공고·후기·IR PDF·홈페이지·사회공헌백서·AI 웹 조사 → 요구 역량, 기업이 자주 쓰는 말) ④ 자소서 작성(필요 역량·커버리지, 강점 키워드, 빠른 점검, 버전 기록, 추천 경험·STAR, AI 첨삭, **내 Claude에서 코칭받기**) ⑤ 면접 예상 질문 · 내 경험 |
 | 경험 키워드 | `experiences.html`, `mindmap.html` | 경험을 STAR로 정리, 키워드 자동·AI 제안, 14개 역량 연결, 역량 지도, 마인드맵 |
@@ -49,7 +50,7 @@ npm run test:e2e
 
 ## 파일
 ```
-index.html · companies.html · calendar.html · experiences.html · mindmap.html · guide-*.html · coverletter.html(이동)
+index.html · companies.html · proposals.html · calendar.html · experiences.html · mindmap.html · guide-*.html · coverletter.html(이동)
 coach/                 자소서 코치 (index.html, assets/app.js 화면, assets/ai.js Claude 연결, assets/engine/ 기본 분석 엔진, test/)
 assets/store.js        공용 저장소(IndexedDB)·백업·역량 키워드 사전·채용 일정 도우미
 assets/competencies.js 공용 역량 14개

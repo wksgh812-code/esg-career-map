@@ -46,7 +46,7 @@ test('통합 전 데이터가 공용 저장소로 합쳐진다', async () => {
   ok('안내:', await page.textContent('#toast'));
   const p = await readProfile(page);
   const byId = Object.fromEntries(p.apps.map((a) => [a.id, a]));
-  must(p.schema === 3 && !p.postings && !p.letters, '예전 칸 정리');
+  must(p.schema === 4 && Array.isArray(p.proposals) && !p.postings && !p.letters, '예전 칸 정리');
   must(p.apps.length === 3, '지원서 수: ' + p.apps.map((a) => a.company));
   must(byId.p1.deadline === '2026-12-20T18:00' && byId.p1.position === 'ESG 기획' && byId.p1.postingUrl === 'https://example.com/p1' && byId.p1.status === 'writing', '공고 → 지원서');
   must(byId.p1.questions[0].answer === '한전 지원 동기 본문' && byId.p1.questions[0].expIds[0] === 'e1', '공고에 연결된 글 → 문항');
@@ -123,5 +123,17 @@ test('백업 하나로 받기 → 모두 지우기 → 복원, 예전 백업 합
   const p2 = await readProfile(page);
   must(p2.apps.length === 4 && p2.experiences.some((e) => e.id === 'eOld'), '예전 백업 합치기');
   ok('예전 ESG 커리어 맵 백업 → 지금 데이터에 합침 (지원서 4개)');
+
+  await page.keyboard.press('Escape');
+  // schema 3 jinromap 백업(사회공헌 기획안 칸이 없던 때) → 복원하면 schema 4, 빈 기획안 목록
+  const v3 = path.join(os.tmpdir(), `jinromap-v3-${Date.now()}.json`);
+  const b3 = { ...bk, version: 3, schema: 3 }; delete b3.proposals;
+  fs.writeFileSync(v3, JSON.stringify(b3));
+  await page.click('#backup'); await page.setInputFiles('#bk-file', v3);
+  await page.waitForFunction(() => document.querySelector('#bk-msg').textContent.includes('복원했습니다'));
+  const p3 = await readProfile(page);
+  must(p3.schema === 4 && Array.isArray(p3.proposals) && p3.apps.length === 3, 'schema 3 백업 복원: ' + JSON.stringify({ s: p3.schema, pr: p3.proposals }));
+  ok('schema 3 백업 → schema 4 (사회공헌 기획안 칸 추가)');
+  await page.keyboard.press('Escape');
   must(!B.errors.length, '페이지 오류: ' + B.errors.join(' | '));
 });

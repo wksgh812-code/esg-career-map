@@ -72,13 +72,16 @@ export function suggestKeywords(text, have = []) {
 //   apps[]        : 지원서 = 공고 하나 { id, company, title(공고명), position(직무), start, deadline('YYYY-MM-DDTHH:MM'), status, postingUrl, memo,
 //                    postingText, analysis, interview, questions:[{ id, title, limit, answer, versions[], feedback?, expIds[] }], example?, updatedAt(ms) }
 //   companies[]   : { id, key(정규화한 기업명), name, sources:[{ id, type, title, url, chars, addedAt, include }], includePosting, analysis, updatedAt }
+//   proposals[]   : 내가 기획한 사회공헌 프로그램 (schema 4) { id, company, title, field, target, period, budget, partner, status,
+//                    background, content, effect, linkage, files:[{ id, name, type, size, addedAt }], createdAt, updatedAt(ms) }
+//                    첨부 파일 본문은 texts 저장소에 'pf:<파일id>' → data URL 로 둔다.
 //   currentAppId  : 자소서 코치에서 마지막으로 연 지원서
-const SCHEMA = 3;
-const empty = () => ({ experiences: [], apps: [], companies: [], currentAppId: null, schema: SCHEMA, updatedAt: null });
+const SCHEMA = 4;
+const empty = () => ({ experiences: [], apps: [], companies: [], proposals: [], currentAppId: null, schema: SCHEMA, updatedAt: null });
 const valid = (p) => p && typeof p === 'object' && Array.isArray(p.experiences);
 const readLS = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const stamp = (p) => Date.parse(p?.updatedAt || 0) || 0;
-const COLLECTIONS = ['experiences', 'apps', 'companies'];
+const COLLECTIONS = ['experiences', 'apps', 'companies', 'proposals'];
 
 /** 통합 전(ESG 커리어 맵) 채용 달력 공고·자기소개서 글 → 지원서 */
 export function legacyToApps(p) {
@@ -105,7 +108,7 @@ export function legacyToApps(p) {
   return apps;
 }
 
-/** 예전 모양을 지금 모양(schema 3)으로 맞춘다 */
+/** 예전 모양을 지금 모양(schema 4)으로 맞춘다. schema 3 → 4 는 proposals(사회공헌 기획안) 컬렉션 추가뿐 */
 function fix(p) {
   for (const k of COLLECTIONS) if (!Array.isArray(p[k])) p[k] = [];
   if ((p.schema || 0) < SCHEMA) {
@@ -351,6 +354,10 @@ export async function putText(id, text) {
   if (backend === 'local') { const all = readLS(TEXTS_LS) || {}; all[id] = text; localStorage.setItem(TEXTS_LS, JSON.stringify(all)); return; }
   await idb('readwrite', (s) => s.put(text, id), 'texts');
 }
+export async function getText(id) {
+  if (backend === 'local') return (readLS(TEXTS_LS) || {})[id];
+  return idb('readonly', (s) => s.get(id), 'texts');
+}
 export async function deleteText(id) {
   if (backend === 'local') { const all = readLS(TEXTS_LS) || {}; delete all[id]; try { localStorage.setItem(TEXTS_LS, JSON.stringify(all)); } catch (e) { /* 무시 */ } return; }
   await idb('readwrite', (s) => s.delete(id), 'texts');
@@ -431,7 +438,7 @@ export function parseBackup(text) {
   if (d && d.app === 'jinromap' && Array.isArray(d.experiences)) {
     const texts = new Map(Object.entries(d.texts || {}));
     const p = fix({ ...d }); delete p.texts; delete p.app; delete p.version; delete p.exportedAt;
-    return { profile: p, texts, mode: 'replace', summary: summary(p, texts.size) };
+    return { profile: p, texts, mode: 'replace', summary: summary(p, [...texts.keys()].filter((k) => !k.startsWith('pf:')).length) };
   }
   const p = JSON.parse(JSON.stringify(cache));
   const texts = new Map();
@@ -449,7 +456,7 @@ export function parseBackup(text) {
   throw new Error('jinromap 백업 파일이 아닙니다.');
 }
 function summary(p, nTexts) {
-  return `경험 ${p.experiences.filter((e) => !e.example).length}개, 지원서 ${p.apps.length}개, 기업 ${p.companies.length}곳(자료 ${nTexts}개)`;
+  return `경험 ${p.experiences.filter((e) => !e.example).length}개, 지원서 ${p.apps.length}개, 기업 ${p.companies.length}곳(자료 ${nTexts}개), 사회공헌 기획안 ${(p.proposals || []).length}개`;
 }
 /** 백업 반영: replace 면 자료 본문까지 모두 바꾸고, merge 면 더하기만 한다 */
 export async function applyBackup({ profile, texts, mode }) {

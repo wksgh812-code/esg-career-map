@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사회공헌 기획 · jinromap</title>
+<meta name="description" content="기업에서 진행할 만한 사회공헌 프로그램을 기획해 저장하고, 기획서 파일을 올려 두고 봅니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b2f5e">
+<link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="jinromap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* 사회공헌 기획: 좌측 기획안 목록 / 우측 보기(문서 카드)·편집(입력 카드) */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.pcard{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:18px 20px;display:grid;gap:6px;align-content:start;text-decoration:none;color:var(--ink);min-width:0}
+.pcard:hover{box-shadow:inset 0 0 0 1.5px var(--accent),var(--shadow)}
+.pcard .co{font-size:12.5px;color:var(--muted)}
+.pcard b{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.pcard p{margin:0;font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pcard.add{background:var(--accent);color:var(--surface);place-content:center;text-align:center;min-height:150px;font-weight:600}
+.pcard.add span{font-size:13px;font-weight:400;opacity:.85}
+.hero{background:var(--accent);color:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:22px 24px;display:grid;gap:6px}
+.hero .eyebrow{color:inherit;opacity:.75}
+.hero h1{margin:0}
+.hero p{margin:0;opacity:.9;max-width:62ch}
+.st{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--bg);color:var(--muted)}
+.st.draft{background:var(--job-soft);color:var(--job)}
+.st.done{background:var(--good-soft);color:var(--good)}
+.doc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.doc-head h1{margin:4px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0}
+.facts div{background:var(--bg);border-radius:18px;padding:10px 14px;min-width:0}
+.facts dt{font-size:12px;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.sec{display:grid;gap:6px}
+.sec h2{font-size:15px;color:var(--accent)}
+.sec .body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sec .none{color:var(--muted);font-size:14px;margin:0}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:16px;background:var(--bg);padding:10px 12px;min-width:0}
+.file .fn{flex:1;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.file .fs{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.thumbs img{width:100%;height:150px;object-fit:cover;border-radius:16px;background:var(--bg);cursor:zoom-in;display:block}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:18px;text-align:center;color:var(--muted);font-size:14px;display:grid;gap:8px;justify-items:center}
+.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.ref{display:grid;gap:8px}
+.ref details{background:var(--bg);border-radius:14px;padding:8px 12px}
+.ref summary{cursor:pointer;font-size:14px;font-weight:500}
+.ref summary small{color:var(--muted);font-weight:400}
+.ref details p{margin:6px 0 2px;font-size:13.5px;color:var(--muted)}
+.fieldbar{display:flex;gap:6px;flex-wrap:wrap}
+.save-state{font-size:12px;color:var(--muted)}
+.viewer{position:fixed;inset:0;background:rgb(0 0 0/.8);display:grid;place-items:center;z-index:40;padding:16px;cursor:zoom-out}
+.viewer img{max-width:100%;max-height:100%;border-radius:12px}
+@media print{
+  .top,.side,.no-print{display:none!important}
+  .app{display:block;padding:0}
+  .panel{box-shadow:none;border:1px solid #ccc}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="./">jinromap <small>ESG 기업부터 자소서·면접까지</small></a>
+  <nav class="nav" aria-label="주 메뉴">
+    <a href="./">홈</a>
+    <a href="companies.html" aria-current="page">ESG 기업</a>
+    <a href="calendar.html">채용 달력</a>
+    <a href="coach/">자소서 코치</a>
+    <a href="experiences.html">경험 키워드</a>
+    <a href="guide-market.html">채용 가이드</a>
+  </nav>
+  <div class="subnav" aria-label="ESG 기업 보기">
+    <a href="companies.html">기업 정보</a>
+    <a href="proposals.html" aria-current="page">사회공헌 기획</a>
+  </div>
+  <div class="top-tools">
+    <button class="btn ghost" id="backup" type="button">백업·복원</button>
+  </div>
+</div></header>
+
+<div class="app">
+  <aside class="side" aria-label="사회공헌 기획안 목록">
+    <div class="side-head">
+      <div class="row" style="justify-content:space-between"><h2>내 기획안 <span class="num" id="pn">0</span></h2>
+        <button class="btn primary" id="new-p" type="button">+ 새 기획안</button></div>
+      <input class="input" id="q" type="search" placeholder="기업명·프로그램명 검색" autocomplete="off" aria-label="기획안 검색">
+    </div>
+    <ul class="list" id="plist"></ul>
+  </aside>
+  <main class="main"><div class="page" id="page"><p class="empty">불러오는 중…</p></div></main>
+</div>
+<datalist id="orgs"></datalist>
+
+<script type="module">
+import { ready, load, save, uid, esc, toast, setHeaderHeight, openBackup, onExternalChange, beforeHide, putText, getText, deleteText, copyText, downloadFile, formatBytes } from './assets/store.js';
+import { openInClaude } from './assets/claudechat.js';
+
+const FIELDS = ['사회복지', '교육', '환경', '지역상생', '문화예술·체육', '인재양성·일자리', '보건의료', '안전', '주거·생활', '기타'];
+const PSTAT = [{ id: 'idea', name: '아이디어' }, { id: 'draft', name: '작성 중' }, { id: 'done', name: '완성' }];
+const SECTIONS = [
+  ['background', '기획 배경·필요성', '어떤 사회 문제를 왜 지금 다루는지, 근거가 되는 자료나 현장 이야기'],
+  ['content', '주요 내용', '누구와 무엇을 어떻게 하는지 단계별로 (예: 1단계 모집 → 2단계 교육 → 3단계 현장 활동)'],
+  ['effect', '기대 효과·성과 지표', '측정할 수 있는 목표 (예: 참여 청소년 200명, 만족도 4.5점, 탄소 감축 10t)'],
+  ['linkage', '기업과의 연결', '이 기업의 사업·기술·인재상·ESG 전략과 어떻게 이어지는지, 기존 사회공헌과 무엇이 다른지'],
+];
+const MAX_FILE = 15 * 1024 * 1024;
+const normCo = (s) => String(s || '').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\s+/g, '').toLowerCase();
+const statName = (id) => (PSTAT.find((s) => s.id === id) || PSTAT[0]).name;
+const $ = (s) => document.querySelector(s);
+
+await ready();
+let P = load();
+setHeaderHeight();
+let PROGRAMS = [];               // 사회공헌백서 프로그램 (참고용)
+fetch('programs.json').then((r) => r.json()).then((d) => { PROGRAMS = d; fillOrgs(); if (cur()) route(); }).catch(() => {});
+
+let flushLater = null;
+beforeHide(() => flushLater && flushLater());
+
+function persist() {
+  const ok = save(P);
+  const st = $('#save-state'); if (st) st.textContent = ok ? '이 브라우저에 저장됨' : '저장 실패: 브라우저 저장소를 쓸 수 없습니다';
+  renderList();
+}
+const byId = (id) => P.proposals.find((x) => x.id === id);
+const cur = () => byId(location.hash.slice(1).split('/')[0]);
+
+function fillOrgs() {
+  const names = new Set([...PROGRAMS.map((p) => p.org), ...P.apps.map((a) => a.company), ...P.proposals.map((x) => x.company)].filter(Boolean));
+  $('#orgs').innerHTML = [...names].sort((a, b) => a.localeCompare(b, 'ko')).map((n) => `<option value="${esc(n)}">`).join('');
+}
+
+function renderList() {
+  const q = $('#q').value.trim().toLowerCase();
+  const id = location.hash.slice(1).split('/')[0];
+  const items = [...P.proposals].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+    .filter((x) => !q || `${x.company} ${x.title}`.toLowerCase().includes(q));
+  $('#pn').textContent = P.proposals.length;
+  $('#plist').innerHTML = items.length ? items.map((x) => `<li><a class="item" href="#${x.id}" aria-current="${x.id === id}">
+      <span class="nm">${esc(x.title || '이름 없는 기획안')}</span>
+      <span class="sub">${esc(x.company || '기업 미입력')} · ${esc(x.field || '분야 미정')} · ${statName(x.status)}${(x.files || []).length ? ` · 파일 ${x.files.length}` : ''}</span></a></li>`).join('')
+    : `<li class="empty">${q ? '검색 결과가 없습니다.' : '아직 기획안이 없습니다. "+ 새 기획안"으로 시작하세요.'}</li>`;
+}
+
+// ---------- 처음 화면: 기획안 카드 모음 ----------
+function renderHome() {
+  $('#page').oninput = $('#page').onchange = null;
+  const list = [...P.proposals].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  $('#page').innerHTML = `
+    <section class="hero"><div class="eyebrow">ESG 기업 · 사회공헌 기획</div><h1>기업에 제안할 사회공헌 프로그램</h1>
+      <p>기업 이름과 함께 진행할 만한 사회공헌 프로그램을 기획해 두고, 기획서·발표 자료 파일도 올려 두고 볼 수 있습니다. 기업의 기존 사회공헌(사회공헌백서)과 비교하면서 쓰세요.</p></section>
+    <div class="cards">
+      <button class="pcard add" type="button" id="new-p2">+ 새 기획안<span>기업명과 프로그램 아이디어부터</span></button>
+      ${list.map((x) => `<a class="pcard" href="#${x.id}"><span class="co">${esc(x.company || '기업 미입력')}</span><b>${esc(x.title || '이름 없는 기획안')}</b>
+        <div class="fieldbar">${x.field ? `<span class="tag">${esc(x.field)}</span>` : ''}<span class="st ${x.status}">${statName(x.status)}</span>${(x.files || []).length ? `<span class="tag">파일 ${x.files.length}</span>` : ''}</div>
+        <p>${esc(x.content || x.background || '아직 내용이 없습니다.')}</p></a>`).join('')}
+    </div>`;
+  $('#new-p2').onclick = () => create();
+}
+
+// ---------- 보기 ----------
+function renderView(x) {
+  $('#page').oninput = $('#page').onchange = null;
+  const fact = (k, v) => `<div><dt>${k}</dt><dd>${esc(v || '—')}</dd></div>`;
+  $('#page').innerHTML = `
+    <section class="panel">
+      <div class="doc-head"><div><div class="eyebrow">${esc(x.company || '기업 미입력')} · 사회공헌 기획안</div><h1>${esc(x.title || '이름 없는 기획안')}</h1>
+        <div class="fieldbar" style="margin-top:6px">${x.field ? `<span class="tag">${esc(x.field)}</span>` : ''}<span class="st ${x.status}">${statName(x.status)}</span></div></div>
+        <div class="row no-print"><a class="btn primary" href="#${x.id}/edit">편집하기</a><button class="btn" type="button" id="cc">내 Claude에서 다듬기</button></div></div>
+      <dl class="facts">${fact('대상', x.target)}${fact('기간', x.period)}${fact('예산', x.budget)}${fact('협력 기관', x.partner)}</dl>
+      ${SECTIONS.map(([k, t]) => `<div class="sec"><h2>${t}</h2>${(x[k] || '').trim() ? `<p class="body">${esc(x[k])}</p>` : '<p class="none">아직 적지 않았습니다.</p>'}</div>`).join('')}
+      <p class="ai-status no-print" id="cc-st" role="status"></p>
+    </section>
+    <section class="panel"><div class="panel-head"><h2>첨부 파일</h2><a class="note no-print" href="#${x.id}/edit">파일 올리기 ›</a></div><div id="fview"></div></section>
+    ${refPanel(x.company)}
+    <div class="row no-print"><button class="btn" type="button" id="txt">글로 내려받기(.txt)</button><button class="btn" type="button" id="print">인쇄·PDF로 저장</button>
+      <button class="btn danger" type="button" id="del">기획안 삭제</button></div>`;
+  paintFiles(x, $('#fview'), false);
+  $('#cc').onclick = async () => {
+    const r = await openInClaude(claudePrompt(x), copyText);
+    $('#cc-st').textContent = r.prefilled ? 'claude.ai 새 대화에 요청문을 채워 열었습니다.' : (r.copied ? '요청문을 복사했습니다. 열린 claude.ai 대화에 붙여 넣으세요.' : '요청문이 길어 자동으로 채우지 못했습니다. 아래 글을 복사해 붙여 넣으세요.');
+  };
+  $('#txt').onclick = () => downloadFile(`${x.company || '기업'}_${x.title || '사회공헌기획안'}.txt`, asText(x), 'text/plain;charset=utf-8');
+  $('#print').onclick = () => print();
+  $('#del').onclick = async () => {
+    if (!confirm(`"${x.title || '이름 없는 기획안'}" 기획안과 첨부 파일 ${(x.files || []).length}개를 지울까요?`)) return;
+    for (const f of x.files || []) await deleteText('pf:' + f.id);
+    P.proposals = P.proposals.filter((y) => y.id !== x.id); persist(); toast('기획안을 지웠습니다'); location.hash = '';
+  };
+}
+
+// ---------- 편집 ----------
+function renderEdit(x) {
+  const inp = (k, label, ph = '', attrs = '') => `<label class="field"><span>${label}</span><input class="input" data-k="${k}" value="${esc(x[k] || '')}" placeholder="${esc(ph)}" ${attrs}></label>`;
+  $('#page').innerHTML = `
+    <div class="row" style="justify-content:space-between"><div><div class="eyebrow">사회공헌 기획안 편집</div><h1>${esc(x.title || '새 기획안')}</h1></div>
+      <div class="row"><span class="save-state" id="save-state">입력하면 자동 저장됩니다</span><a class="btn primary" href="#${x.id}" id="to-view">다 썼어요 · 보기</a></div></div>
+    <section class="panel"><h2>기본 정보</h2>
+      <div class="grid2">
+        ${inp('company', '기업명', '예: 삼성전자', 'list="orgs" autocomplete="off" id="f-company"')}
+        ${inp('title', '프로그램 이름', '예: 청소년 탄소중립 탐험대', 'id="f-title"')}
+        <label class="field"><span>사업 분야</span><select class="select" data-k="field"><option value="">고르세요</option>${FIELDS.map((f) => `<option${x.field === f ? ' selected' : ''}>${f}</option>`).join('')}</select></label>
+        <label class="field"><span>진행 상태</span><select class="select" data-k="status">${PSTAT.map((s) => `<option value="${s.id}"${x.status === s.id ? ' selected' : ''}>${s.name}</option>`).join('')}</select></label>
+        ${inp('target', '대상', '예: 지역 아동센터 초등학생 100명')}
+        ${inp('period', '기간', '예: 2027년 3월~11월 (9개월)')}
+        ${inp('budget', '예산', '예: 1억 2천만 원 (임직원 봉사 포함)')}
+        ${inp('partner', '협력 기관', '예: 지역 교육청, 환경 NGO')}
+      </div></section>
+    <section class="panel"><h2>기획 내용</h2>
+      ${SECTIONS.map(([k, t, ph]) => `<label class="field"><span>${t}</span><textarea class="textarea" data-k="${k}" rows="5" placeholder="${esc(ph)}">${esc(x[k] || '')}</textarea></label>`).join('')}
+    </section>
+    <section class="panel"><div class="panel-head"><h2>첨부 파일</h2><span class="note">기획서·발표 자료·사진 등 (파일 하나 15MB까지, 이 브라우저에만 저장)</span></div>
+      <div class="drop" id="drop">파일을 여기에 끌어다 놓거나
+        <label class="btn" for="file-in">파일 고르기</label><input id="file-in" type="file" multiple hidden></div>
+      <div id="fedit"></div></section>
+    <div id="refbox">${refPanel(x.company)}</div>`;
+  const touch = () => { x.updatedAt = Date.now(); clearTimeout(flushLater?._t); const f = () => { flushLater = null; persist(); }; flushLater = f; f._t = setTimeout(f, 500); $('#save-state').textContent = '저장 중…'; };
+  $('#page').oninput = (ev) => {
+    const k = ev.target.dataset?.k; if (!k) return;
+    x[k] = ev.target.value; touch();
+    if (k === 'company') { clearTimeout(renderEdit._r); renderEdit._r = setTimeout(() => { $('#refbox').innerHTML = refPanel(x.company); }, 400); }
+  };
+  $('#page').onchange = (ev) => { const k = ev.target.dataset?.k; if (k && ev.target.tagName === 'SELECT') { x[k] = ev.target.value; touch(); } };
+  $('#to-view').onclick = () => { if (flushLater) flushLater(); };
+  $('#file-in').onchange = (ev) => { addFiles(x, [...ev.target.files]); ev.target.value = ''; };
+  const drop = $('#drop');
+  drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (ev) => { ev.preventDefault(); drop.classList.remove('over'); addFiles(x, [...ev.dataTransfer.files]); });
+  paintFiles(x, $('#fedit'), true);
+}
+
+// ---------- 첨부 파일 (본문은 texts 저장소 'pf:<id>' 에 data URL 로) ----------
+const readURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+async function addFiles(x, files) {
+  let n = 0;
+  for (const file of files) {
+    if (file.size > MAX_FILE) { toast(`${file.name}: 15MB보다 커서 올리지 않았습니다`); continue; }
+    const id = uid();
+    try { await putText('pf:' + id, await readURL(file)); }
+    catch (e) { toast(`${file.name}: 저장하지 못했습니다 (저장 공간 부족일 수 있음)`); continue; }
+    (x.files ||= []).push({ id, name: file.name, type: file.type || '', size: file.size, addedAt: Date.now() }); n++;
+  }
+  if (n) { x.updatedAt = Date.now(); persist(); toast(`파일 ${n}개를 올렸습니다`); paintFiles(x, $('#fedit'), true); }
+}
+const isImg = (f) => /^image\//.test(f.type);
+async function blobUrl(f) { const d = await getText('pf:' + f.id); if (!d) throw new Error('파일을 찾지 못했습니다'); return URL.createObjectURL(await (await fetch(d)).blob()); }
+async function paintFiles(x, el, editable) {
+  const files = x.files || [];
+  if (!files.length) { el.innerHTML = `<p class="note">${editable ? '아직 올린 파일이 없습니다.' : '첨부 파일이 없습니다. 편집하기에서 기획서·발표 자료를 올릴 수 있습니다.'}</p>`; return; }
+  const imgs = files.filter(isImg);
+  el.innerHTML = `${imgs.length ? `<div class="thumbs">${imgs.map((f) => `<img alt="${esc(f.name)}" data-img="${f.id}">`).join('')}</div>` : ''}
+    <ul class="files" style="margin-top:${imgs.length ? 10 : 0}px">${files.map((f) => `<li class="file"><span class="fn" title="${esc(f.name)}">${esc(f.name)}</span><span class="fs">${formatBytes(f.size)}</span>
+      <button class="btn" type="button" data-open="${f.id}">열기</button><button class="btn" type="button" data-dl="${f.id}">내려받기</button>
+      ${editable ? `<button class="btn ghost danger" type="button" data-rm="${f.id}">삭제</button>` : ''}</li>`).join('')}</ul>`;
+  for (const img of el.querySelectorAll('[data-img]')) getText('pf:' + img.dataset.img).then((d) => { if (d) img.src = d; });
+  el.onclick = async (ev) => {
+    const b = ev.target.closest('[data-open],[data-dl],[data-rm],[data-img]'); if (!b) return;
+    const f = files.find((y) => y.id === (b.dataset.open || b.dataset.dl || b.dataset.rm || b.dataset.img)); if (!f) return;
+    if (b.dataset.rm) {
+      if (!confirm(`${f.name} 파일을 지울까요?`)) return;
+      await deleteText('pf:' + f.id); x.files = files.filter((y) => y !== f); x.updatedAt = Date.now(); persist(); paintFiles(x, el, editable); return;
+    }
+    try {
+      if (b.dataset.img) { const v = document.createElement('div'); v.className = 'viewer'; v.innerHTML = `<img alt="${esc(f.name)}" src="${b.src}">`; v.onclick = () => v.remove(); document.body.appendChild(v); return; }
+      const w = b.dataset.open ? window.open('', '_blank') : null;   // 누른 순간에 열어야 팝업 차단을 피한다
+      const url = await blobUrl(f);
+      if (w) w.location.href = url;
+      else { const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { toast(e.message); }
+  };
+}
+
+// ---------- 기업의 기존 사회공헌 (사회공헌백서) ----------
+function programsOf(company) {
+  const k = normCo(company); if (!k) return [];
+  return PROGRAMS.filter((p) => normCo(p.org) === k || normCo(p.org_raw) === k).sort((a, b) => (b.edition || 0) - (a.edition || 0));
+}
+function refPanel(company) {
+  if (!(company || '').trim()) return '';
+  const ps = programsOf(company);
+  if (!PROGRAMS.length) return '';
+  if (!ps.length) return `<section class="panel ref"><h2>${esc(company)}의 기존 사회공헌</h2><p class="note">사회공헌백서(2022–2025)에 이 이름의 기업이 없습니다. 기업 홈페이지·지속가능경영보고서에서 기존 활동을 확인해 보세요.</p></section>`;
+  const seen = new Set(); const uniq = ps.filter((p) => !seen.has(p.program) && seen.add(p.program));
+  const cnt = {}; uniq.forEach((p) => { if (p.field_std) cnt[p.field_std] = (cnt[p.field_std] || 0) + 1; });
+  return `<section class="panel ref"><div class="panel-head"><h2>${esc(ps[0].org)}의 기존 사회공헌 ${uniq.length}개</h2><a class="note" href="companies.html#${encodeURIComponent(ps[0].org)}">ESG 기업에서 보기 ›</a></div>
+    <p class="note">겹치지 않게, 또는 기존 활동을 이어받아 발전시키는 방향으로 기획해 보세요. (사회공헌백서 대표 프로그램)</p>
+    <div class="fieldbar">${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([f, n]) => `<span class="tag">${esc(f)} ${n}</span>`).join('')}</div>
+    ${uniq.slice(0, 12).map((p) => `<details><summary>${esc(p.program)} <small>${p.edition} · ${esc(p.field_std || '')}${p.target_std ? ' · ' + esc(p.target_std) : ''}</small></summary><p>${esc(p.description || '')}</p></details>`).join('')}
+  </section>`;
+}
+
+// ---------- 글·Claude 요청문 ----------
+function asText(x) {
+  return [`[${x.company || '기업 미입력'}] ${x.title || '이름 없는 기획안'}`, `사업 분야: ${x.field || '-'} · 상태: ${statName(x.status)}`,
+    `대상: ${x.target || '-'}`, `기간: ${x.period || '-'}`, `예산: ${x.budget || '-'}`, `협력 기관: ${x.partner || '-'}`, '',
+    ...SECTIONS.flatMap(([k, t]) => [`■ ${t}`, (x[k] || '').trim() || '(미작성)', '']),
+    (x.files || []).length ? `첨부 파일: ${x.files.map((f) => f.name).join(', ')}` : ''].join('\n');
+}
+function claudePrompt(x) {
+  const ps = programsOf(x.company); const seen = new Set();
+  const ref = ps.filter((p) => !seen.has(p.program) && seen.add(p.program)).slice(0, 10)
+    .map((p) => `- ${p.program} (${p.edition}, ${p.field_std || '분야 미상'}): ${(p.description || '').slice(0, 90)}`).join('\n');
+  return `저는 취업 준비생이고, ${x.company || '한 기업'}에서 진행할 만한 사회공헌 프로그램을 기획하고 있습니다. 아래 기획안을 검토하고 다듬어 주세요.
+
+검토할 점:
+1. 사회 문제 정의와 필요성이 설득력 있는지
+2. 이 기업의 사업·역량·ESG 전략과 잘 연결되는지, 기존 사회공헌과 겹치거나 차별화되는지
+3. 실행 계획(대상·기간·예산·협력 기관)이 현실적인지
+4. 측정할 수 있는 성과 지표(KPI)와 지속 가능성
+5. 고친 기획안(항목별)과 면접·자기소개서에서 이 기획을 한두 문장으로 말하는 법
+
+원칙: 기획안과 아래 자료에 없는 사실(기업의 실적·수치·사업 내용)은 지어내지 말고, 확인이 필요한 부분은 "확인 필요"로 표시해 질문으로 남겨 주세요.
+
+<기획안>
+${asText(x)}
+</기획안>
+${ref ? `\n<기존 사회공헌 (사회공헌백서 대표 프로그램)>\n${ref}\n</기존 사회공헌>` : ''}`;
+}
+
+// ---------- 화면 전환 ----------
+function create(company = '') {
+  const now = Date.now();
+  const x = { id: uid(), company, title: '', field: '', target: '', period: '', budget: '', partner: '', status: 'idea',
+    background: '', content: '', effect: '', linkage: '', files: [], createdAt: now, updatedAt: now };
+  P.proposals.push(x); persist(); location.hash = x.id + '/edit';
+  setTimeout(() => { const f = company ? $('#f-title') : $('#f-company'); f && f.focus(); }, 50);
+}
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('new')) { const co = h.startsWith('new=') ? h.slice(4) : ''; history.replaceState(null, '', location.pathname); create(co); return; }
+  const [id, mode] = h.split('/');
+  const x = byId(id);
+  if (!x) renderHome(); else if (mode === 'edit') renderEdit(x); else renderView(x);
+  renderList(); fillOrgs();
+}
+window.addEventListener('hashchange', () => { if (flushLater) flushLater(); route(); window.scrollTo(0, 0); });
+$('#q').addEventListener('input', renderList);
+$('#new-p').onclick = () => create();
+$('#backup').onclick = () => openBackup(P, (np) => { P = np; route(); });
+onExternalChange(() => { P = load(); if (!location.hash.includes('/edit')) route(); else renderList(); });
+route();
+</script>
+</body>
+</html>
