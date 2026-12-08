@@ -16,41 +16,41 @@
 <link rel="stylesheet" href="assets/base.css">
 <style>
 .guide .side-head p{margin:0}
-.toc{list-style:none;margin:0;padding:6px 0;overflow:auto;flex:1}
-.toc a{display:grid;grid-template-columns:34px 1fr;gap:6px;padding:8px 16px;text-decoration:none;color:var(--ink);font-size:14px;border-left:3px solid transparent}
+.toc{list-style:none;margin:0;padding:6px 8px;overflow:auto;flex:1}
+.toc a{display:grid;grid-template-columns:34px 1fr;gap:6px;padding:8px 12px;margin:2px 0;border-radius:14px;text-decoration:none;color:var(--ink);font-size:14px}
 .toc a:hover{background:var(--bg)}
-.toc a.on{border-left-color:var(--accent);background:var(--accent-soft)}
+.toc a.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .toc .n{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px}
-.parts{display:grid;gap:4px;padding:12px 16px;border-top:1px solid var(--line)}
+.parts{display:grid;gap:4px;padding:12px 18px 16px;border-top:1px solid var(--line)}
 .parts a{font-size:13px;text-decoration:none;color:var(--muted)}
 .parts a[aria-current="page"]{color:var(--accent);font-weight:600}
 .hero{display:grid;gap:8px}
 .hero .lead{font-size:15.5px}
 .datanote{font-size:12.5px;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:0}
-.chap{display:grid;gap:14px;scroll-margin-top:calc(var(--hdr,60px) + 16px);padding-top:8px;border-top:1px solid var(--line)}
+.chap{display:grid;gap:14px;scroll-margin-top:calc(var(--hdr,60px) + 16px);background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:22px}
 .chap-h{display:flex;gap:12px;align-items:baseline}
 .chap-h .n{font-family:var(--mono);color:var(--accent);font-size:14px}
 .chap-h h2{font-size:21px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.stat{background:var(--surface);padding:12px 14px;display:grid;gap:2px;align-content:start}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:18px;padding:12px 16px;display:grid;gap:2px;align-content:start}
 .stat b{font-family:var(--mono);font-weight:500;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.3}
 .stat span{font-size:12.5px;color:var(--muted)}
 .chap p.body{margin:0;max-width:70ch}
-.todo{background:var(--accent-soft);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.todo{background:var(--accent-soft);border-radius:18px;padding:14px 16px;display:grid;gap:6px}
 .todo h3{font-size:13px;color:var(--accent);letter-spacing:.04em}
 .todo label{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;cursor:pointer}
 .todo input{margin-top:5px}
 .todo label.done span{text-decoration:line-through;color:var(--muted)}
 .more{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px}
 .more .src{color:var(--muted)}
-.types{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.types{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
 .types table{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px}
 .types th,.types td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .types th{background:var(--bg);font-size:12.5px;color:var(--muted);font-weight:600}
 .types tr:last-child td{border-bottom:0}
 .types td:first-child{font-weight:600;white-space:nowrap}
 .types td.len{font-family:var(--mono);white-space:nowrap}
-.foot{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:4px}
+.foot{font-size:12.5px;color:var(--muted);padding:0 8px;display:grid;gap:4px}
 </style>
 </head>
 <body class="guide">

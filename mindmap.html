@@ -27,7 +27,7 @@
 .stage svg.panning{cursor:grabbing}
 .bar-top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
 .bar-top>*{pointer-events:auto}
-.legend{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:12.5px}
+.legend{display:flex;gap:12px;align-items:center;background:var(--surface);border:0;box-shadow:var(--shadow);border-radius:999px;padding:6px 12px;font-size:12.5px}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 .lg-exp{width:18px;height:12px;border-radius:4px;background:var(--p0)}
 .lg-kw{width:20px;height:12px;border-radius:99px;background:var(--p0-soft);border:1px solid var(--p0)}
@@ -38,14 +38,14 @@
 .hint b{color:var(--ink);font-weight:600}
 .panel-r{border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:18px 18px 40px;display:grid;gap:16px;align-content:start;min-width:0}
 .kind{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
-.card{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:6px;background:var(--bg)}
+.card{border:0;border-radius:18px;padding:14px 16px;display:grid;gap:6px;background:var(--bg)}
 .card h3{font-size:14.5px}
 .card dl{margin:0;display:grid;grid-template-columns:44px 1fr;gap:4px 8px;font-size:13.5px}
 .card dt{color:var(--accent);font-family:var(--mono);font-size:12px;padding-top:2px}
 .card dd{margin:0;overflow-wrap:anywhere}
 .meta{font-size:12.5px;color:var(--muted)}
 .linklist{display:grid;gap:4px}
-.linklist label{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.linklist label{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 8px;border-radius:10px;cursor:pointer}
 .linklist label:hover{background:var(--bg)}
 .sec{display:grid;gap:8px}
 .sec>h3{font-size:13px;color:var(--muted);font-weight:600}
@@ -71,7 +71,7 @@
 .tie.dim{opacity:.12}
 #ah path{fill:var(--ink2)}
 .drag-line{stroke:var(--ink2);stroke-width:2.5;stroke-dasharray:5 5;fill:none}
-.palette{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;max-height:40%;overflow:auto}
+.palette{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--surface);border:0;box-shadow:var(--shadow);border-radius:20px;padding:10px 12px;max-height:40%;overflow:auto}
 .pal-t{font-size:12.5px;color:var(--muted);font-weight:600;margin-right:4px}
 .pal{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink2);background:var(--p2-soft);color:#2b2a28;border-radius:999px;padding:2px 11px;font-family:var(--hand);font-size:13px;font-weight:600;cursor:pointer}
 .pal i{width:9px;height:9px;border-radius:50%;background:var(--p2);border:1.5px solid #2b2a28}
