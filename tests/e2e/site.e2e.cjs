@@ -63,10 +63,10 @@ test('ESG 기업 → 지원서 만들기 → 자소서 코치 → 채용 달력�
   ok('달력 "+ 자기소개서 문항 만들기" → 자소서 코치에서 새 문항이 열림');
 
   await page.goto(srv.base);
-  await page.waitForSelector('.cards');
-  const home = await page.textContent('.cards');
+  await page.waitForSelector('.bento');
+  const home = await page.textContent('.bento');
   must(home.includes('삼성전자') && home.includes('D-5'), '홈 마감');
-  must((await page.textContent('.today .stat.hot b')) === '1', '7일 안 마감 1');
+  must((await page.textContent('#soonCount')).startsWith('1'), '7일 안 마감 1');
   ok('홈: 다가오는 마감(D-5), 작성 중인 자소서, 지원 현황에 반영');
 
   await page.goto(srv.base + 'companies.html'); await page.fill('#qn', '삼성전자'); await page.waitForTimeout(400);

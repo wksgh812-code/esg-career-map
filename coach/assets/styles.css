@@ -1,19 +1,19 @@
 /* jinromap 공통 색 (assets/base.css 와 같은 값) */
 :root {
-  --bg: #f5f7f6; --surface: #fff; --text: #15201d; --muted: #5d6b67; --line: #dde4e1;
-  --primary: #0d6b5c; --primary-weak: #e2f0ec; --ok: #1f7a3d; --ok-weak: #e3f3e8;
+  --bg: #f2f4f8; --surface: #fff; --text: #0f1b33; --muted: #5a6478; --line: #e1e6ef;
+  --primary: #1b2f5e; --primary-weak: #e8edf7; --ok: #1f7a3d; --ok-weak: #e3f3e8;
   --warn: #a35a00; --warn-weak: #fbefdf; --danger: #b3261e; --danger-weak: #fbe5e3;
   --radius: 12px;
   --font: "IBM Plex Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f1513; --surface: #161e1b; --text: #e4ece9; --muted: #93a39e; --line: #26322e;
-  --primary: #4fc2ac; --primary-weak: #16302a; --ok: #6fcf8f; --ok-weak: #15301f;
+  --bg: #0a1120; --surface: #111a2e; --text: #e6ebf5; --muted: #94a0b8; --line: #233150;
+  --primary: #8eaaf0; --primary-weak: #1a2747; --ok: #6fcf8f; --ok-weak: #15301f;
   --warn: #f0a64a; --warn-weak: #33260f; --danger: #f2867d; --danger-weak: #3a1714; color-scheme: dark;
 } }
 :root[data-theme="dark"] {
-  --bg: #0f1513; --surface: #161e1b; --text: #e4ece9; --muted: #93a39e; --line: #26322e;
-  --primary: #4fc2ac; --primary-weak: #16302a; --ok: #6fcf8f; --ok-weak: #15301f;
+  --bg: #0a1120; --surface: #111a2e; --text: #e6ebf5; --muted: #94a0b8; --line: #233150;
+  --primary: #8eaaf0; --primary-weak: #1a2747; --ok: #6fcf8f; --ok-weak: #15301f;
   --warn: #f0a64a; --warn-weak: #33260f; --danger: #f2867d; --danger-weak: #3a1714; color-scheme: dark;
 }
 * { box-sizing: border-box; }

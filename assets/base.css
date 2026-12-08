@@ -1,18 +1,18 @@
-/* ESG 커리어 맵 공통 스타일: 상단 바(브랜드·메뉴) + 좌측 고정 목록 + 우측 작업 영역 */
+/* jinromap 공통 스타일 (남색·흰색): 상단 바(브랜드·메뉴) + 좌측 고정 목록 + 우측 작업 영역 */
 :root{
-  --bg:#f5f7f6; --surface:#ffffff; --ink:#15201d; --muted:#5d6b67; --line:#dde4e1;
-  --accent:#0d6b5c; --accent-soft:#e2f0ec; --job:#a35a00; --job-soft:#fbefdf;
+  --bg:#f2f4f8; --surface:#ffffff; --ink:#0f1b33; --muted:#5a6478; --line:#e1e6ef;
+  --accent:#1b2f5e; --accent-soft:#e8edf7; --job:#a35a00; --job-soft:#fbefdf;
   --good:#1f7a3d; --good-soft:#e3f3e8; --bad:#b3261e; --bad-soft:#fbe5e3;
   --font:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1513; --surface:#161e1b; --ink:#e4ece9; --muted:#93a39e; --line:#26322e;
-  --accent:#4fc2ac; --accent-soft:#16302a; --job:#f0a64a; --job-soft:#33260f;
+  --bg:#0a1120; --surface:#111a2e; --ink:#e6ebf5; --muted:#94a0b8; --line:#233150;
+  --accent:#8eaaf0; --accent-soft:#1a2747; --job:#f0a64a; --job-soft:#33260f;
   --good:#6fcf8f; --good-soft:#15301f; --bad:#f2867d; --bad-soft:#3a1714; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f1513; --surface:#161e1b; --ink:#e4ece9; --muted:#93a39e; --line:#26322e;
-  --accent:#4fc2ac; --accent-soft:#16302a; --job:#f0a64a; --job-soft:#33260f;
+  --bg:#0a1120; --surface:#111a2e; --ink:#e6ebf5; --muted:#94a0b8; --line:#233150;
+  --accent:#8eaaf0; --accent-soft:#1a2747; --job:#f0a64a; --job-soft:#33260f;
   --good:#6fcf8f; --good-soft:#15301f; --bad:#f2867d; --bad-soft:#3a1714; color-scheme:dark}
 *{box-sizing:border-box}
 html{height:100%}

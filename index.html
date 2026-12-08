@@ -9,7 +9,7 @@
 <meta property="og:description" content="ESG 기업부터 자소서·면접까지, 취업 준비를 한곳에서">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d6b5c">
+<meta name="theme-color" content="#1b2f5e">
 <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="jinromap">
@@ -18,43 +18,80 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/base.css">
 <style>
-.home{max-width:1180px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 48px;display:grid;gap:20px}
-.hero{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
-.hero h1{margin:4px 0 6px}
-.today{display:flex;gap:10px;flex-wrap:wrap}
-.today .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
-.today .stat b{display:block;font-size:24px;font-family:var(--mono)}
-.today .stat span{font-size:12.5px;color:var(--muted)}
-.today .stat.hot b{color:var(--bad)}
-.quick{display:flex;gap:8px;flex-wrap:wrap}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
-.card-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.item-row{display:grid;grid-template-columns:62px 1fr;gap:2px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);align-items:center}
-.item-row:hover{border-color:var(--accent);background:var(--bg)}
-.item-row .dd{grid-row:span 2;font-family:var(--mono);font-size:13px;font-weight:600;text-align:center;border-radius:8px;padding:6px 0;background:var(--bg)}
-.item-row .dd.hot{background:var(--bad-soft);color:var(--bad)}
-.item-row .dd.warm{background:var(--job-soft);color:var(--job)}
-.item-row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item-row .sub{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qbars{display:grid;gap:4px;margin-top:4px}
-.qbar{display:grid;grid-template-columns:1fr 84px;gap:8px;font-size:12.5px;color:var(--muted);align-items:center;white-space:nowrap}
-.qbar .track{display:block;height:6px;background:var(--bg);border-radius:99px;overflow:hidden}
-.qbar>span:first-child{display:block}
-a.btn{text-decoration:none;color:var(--ink)}
-a.btn.primary{color:var(--surface)}
-.qbar .track i{display:block;height:100%;background:var(--accent)}
-.qbar .track i.over{background:var(--bad)}
-.status-bars{display:grid;gap:6px}
-.sbar{display:grid;grid-template-columns:76px 1fr 28px;gap:8px;align-items:center;font-size:13px}
-.sbar .track{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
-.sbar .track i{display:block;height:100%;background:var(--c)}
-.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
-.comp-cell{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;display:flex;justify-content:space-between;gap:6px}
-.comp-cell.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.comp-cell b{font-family:var(--mono)}
-.welcome ol{margin:0;padding-left:20px;display:grid;gap:8px}
-.backup-warn{background:var(--job-soft);border-radius:10px;padding:10px 14px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-@media (max-width:760px){.cards{grid-template-columns:1fr}.top{position:static}}
+/* 홈: 아이폰 위젯 같은 '벤토 그리드' — 크기가 다른 둥근 타일을 격자에 채운다. 색은 남색·흰색 */
+body{background:var(--bg)}
+.home{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 56px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);grid-auto-flow:dense;gap:16px}
+.tile{background:var(--surface);border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0;
+  box-shadow:0 1px 2px rgb(15 27 51 / .05),0 10px 28px rgb(15 27 51 / .06);text-decoration:none;color:var(--ink);position:relative;overflow:hidden}
+a.tile{transition:transform .15s ease,box-shadow .15s ease}
+a.tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgb(15 27 51 / .06),0 16px 36px rgb(15 27 51 / .10)}
+.w2{grid-column:span 2}.h2{grid-row:span 2}
+.tile h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tile .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile .more{font-size:12.5px;color:var(--muted);text-decoration:none}
+.tile .more:hover{color:var(--accent)}
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.ico svg{width:19px;height:19px}
+/* 남색 대표 타일 */
+.tile.navy{background:var(--accent);color:#fff}
+.tile.navy .eyebrow,.tile.navy .sub{color:rgb(255 255 255 / .72)}
+.tile.navy h1{margin:2px 0 0;font-size:28px;letter-spacing:-.02em;line-height:1.25}
+.tile.navy .big{font-family:var(--mono);font-size:64px;font-weight:600;line-height:1;margin-top:auto}
+.tile.navy .big small{font-family:var(--font);font-size:15px;font-weight:500;margin-left:8px;opacity:.85}
+.tile.navy .cta{display:flex;gap:8px;flex-wrap:wrap}
+.tile.navy .cta a{background:#fff;color:#1b2f5e;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;text-decoration:none}
+.tile.navy .cta a.ghost{background:rgb(255 255 255 / .14);color:#fff}
+.tile.navy .ring{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:28px solid rgb(255 255 255 / .06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile.navy{background:#1b2f5e}}
+:root[data-theme="dark"] .tile.navy{background:#1b2f5e}
+/* 숫자 타일 */
+.stat .num{font-family:var(--mono);font-size:40px;font-weight:600;line-height:1;margin-top:auto}
+.stat .lbl{font-size:13px;color:var(--muted)}
+.stat.hot .num{color:var(--bad)}
+/* 바로가기 타일 */
+.go{justify-content:space-between;background:var(--accent-soft)}
+.go .ico{background:var(--surface)}
+.go b{font-size:15px}
+.go .sub{font-size:12.5px;color:var(--muted)}
+/* 목록 */
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row-a{display:grid;grid-template-columns:56px 1fr;gap:1px 12px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 10px;border-radius:16px;background:var(--bg)}
+.row-a:hover{background:var(--accent-soft)}
+.row-a .dd{grid-row:span 2;font-family:var(--mono);font-size:13px;font-weight:600;text-align:center;border-radius:12px;padding:7px 0;background:var(--surface);color:var(--accent)}
+.row-a .dd.hot{background:var(--bad-soft);color:var(--bad)}
+.row-a .dd.warm{background:var(--job-soft);color:var(--job)}
+.row-a .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-a .sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-a.wide{grid-template-columns:1fr}
+.qbars{display:grid;gap:5px;margin-top:6px}
+.qbar{display:grid;grid-template-columns:1fr 84px;gap:8px;font-size:12px;color:var(--muted);align-items:center;white-space:nowrap}
+.track{display:block;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.track i.over{background:var(--bad)}
+.sbar{display:grid;grid-template-columns:72px 1fr 24px;gap:10px;align-items:center;font-size:13px}
+.sbar .track{height:10px}
+.sbar .track i{background:var(--c)}
+.sbar b{font-family:var(--mono);text-align:right}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.comp{border-radius:12px;padding:7px 10px;font-size:12.5px;display:flex;justify-content:space-between;gap:6px;background:var(--bg);color:var(--muted)}
+.comp.on{background:var(--accent);color:var(--surface)}
+.comp b{font-family:var(--mono)}
+.kw{display:flex;gap:6px;flex-wrap:wrap}
+.kw span{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--accent-soft);color:var(--accent)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.steps{margin:0;padding-left:20px;display:grid;gap:10px;font-size:14px}
+.steps a{color:var(--accent);font-weight:600}
+.tile.warn{background:var(--job-soft);grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.tile.warn .txt{flex:1;min-width:220px;display:grid;gap:2px}
+.tile.warn .btn{flex:none}
+@media (max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){
+  .home{padding-top:16px}.bento{gap:12px;grid-auto-rows:minmax(128px,auto)}
+  .tile{border-radius:24px;padding:16px 18px}
+  .tile.navy .big{font-size:52px}.tile.navy h1{font-size:23px}
+  .top{position:static}
+}
 </style>
 </head>
 <body>
@@ -93,11 +130,22 @@ await ready();
 if (mergedNotice || migrated) setTimeout(() => toast(mergedNotice || '데이터를 더 넉넉한 브라우저 저장소(IndexedDB)로 옮겼습니다'), 300);
 let P = load();
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const STC = { interest: 'var(--muted)', writing: 'var(--job)', submitted: 'var(--accent)', passed: 'var(--good)', closed: 'var(--line)' };
+const STC = { interest: '#a3acbd', writing: 'var(--job)', submitted: 'var(--accent)', passed: 'var(--good)', closed: 'var(--line)' };
 const appLink = (a, step = 'write') => `coach/#app=${encodeURIComponent(a.id)}&step=${step}`;
 const written = (a) => (a.questions || []).filter((q) => (q.answer || '').trim()).length;
 const myExps = () => P.experiences.filter((e) => !e.example);
 const lastBackup = () => { try { return Number(localStorage.getItem('jinromap-last-backup')) || 0; } catch (e) { return 0; } };
+
+const ICON = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
+  bldg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>',
+};
+const ico = (k) => `<span class="ico" aria-hidden="true">${ICON[k]}</span>`;
 
 function render() {
   const apps = P.apps.filter((a) => a.company || a.title || a.postingText || written(a));
@@ -108,70 +156,71 @@ function render() {
   const exps = myExps();
   const st = strengths({ experiences: exps });
   const byComp = Object.fromEntries(st.competencies.map((c) => [c.id, c.count]));
+  const covered = COMPETENCIES.filter((c) => byComp[c.id]).length;
   const cos = P.companies.filter((c) => (c.sources || []).length || c.analysis);
   const empty = !apps.length && !exps.length && !cos.length;
   const lb = lastBackup(), days = lb ? Math.floor((Date.now() - lb) / 86400000) : null;
   const hasData = apps.length || exps.length;
+  const next = upcoming[0];
+  const today = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 
-  $('#home').innerHTML = `
-  <section class="hero">
-    <div><div class="eyebrow">${new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
-      <h1>${empty ? 'jinromap에 오신 것을 환영합니다' : '오늘의 취업 준비'}</h1>
-      <p class="lead">ESG·사회공헌 기업 정보에서 시작해 공고·기업 분석, 자기소개서, 면접 준비, 경험 정리, 채용 일정까지 한곳에서 관리합니다. 모든 데이터는 이 브라우저에만 저장됩니다.</p></div>
-    <div class="today">
-      <div class="stat ${soon.length ? 'hot' : ''}"><b>${soon.length}</b><span>7일 안 마감</span></div>
-      <div class="stat"><b>${writing.length}</b><span>작성 중인 지원서</span></div>
-      <div class="stat"><b>${exps.length}</b><span>정리한 경험</span></div>
-    </div>
-  </section>
-  <div class="quick">
-    <a class="btn primary" href="coach/#new=1&step=posting">+ 새 지원서 (공고 분석부터)</a>
-    <a class="btn" href="calendar.html">채용 달력</a>
-    <a class="btn" href="experiences.html">+ 경험 정리</a>
-    <a class="btn" href="companies.html">ESG 기업 찾기</a>
-    <a class="btn ghost" href="guide-market.html">채용 가이드</a>
-  </div>
-  ${hasData && (days === null || days >= 14) ? `<div class="backup-warn"><span>${days === null ? '아직 백업 파일을 받은 적이 없습니다.' : `마지막 백업이 ${days}일 전입니다.`} 데이터는 이 브라우저에만 있으니 가끔 백업 파일을 받아 두세요.</span><button class="btn" type="button" id="backup2">백업 파일 받기</button></div>` : ''}
-  ${empty ? `<section class="panel welcome"><h2>이렇게 시작하세요</h2><ol>
-      <li><b>경험 정리</b> — <a href="experiences.html">경험 키워드</a>에서 프로젝트·인턴·동아리·봉사 경험을 상황·과제·행동·결과로 적고 역량을 연결하세요.</li>
-      <li><b>기업 고르기</b> — <a href="companies.html">ESG 기업</a>에서 사회공헌 활동을 보고 관심 기업을 정하세요. "+ 지원서 만들기"로 바로 시작할 수 있습니다.</li>
-      <li><b>공고 → 자소서</b> — <a href="coach/#new=1&step=posting">자소서 코치</a>에 공고를 넣으면 요구 역량을 분석하고, 내 경험을 추천하며 자기소개서를 함께 씁니다. 마감일은 채용 달력과 이 화면에 모입니다.</li></ol></section>` : ''}
-  <div class="cards">
-    <section class="panel">
-      <div class="panel-head"><h2>다가오는 마감</h2><a class="note" href="calendar.html">채용 달력 ›</a></div>
-      ${upcoming.length ? `<ul class="card-list">${upcoming.slice(0, 6).map((a) => {
-        const n = dday(a.deadline), d = parseDeadline(a.deadline);
-        return `<li><a class="item-row" href="${appLink(a)}"><span class="dd ${n <= 3 ? 'hot' : n <= 7 ? 'warm' : ''}">${ddayLabel(n)}</span>
-          <span class="nm">${esc(a.company || '기업 미입력')} · ${esc(a.title || a.position || '공고')}</span>
-          <span class="sub">${statusName(a.status)} · ${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${a.deadline.slice(11)} · 자소서 ${written(a)}/${(a.questions || []).length}</span></a></li>`;
-      }).join('')}</ul>` : '<p class="note">다가오는 마감이 없습니다. 지원서에 마감일을 넣으면 여기에 모입니다.</p>'}
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>작성 중인 자기소개서</h2><a class="note" href="coach/#step=write">자소서 코치 ›</a></div>
-      ${writing.length ? `<ul class="card-list">${writing.slice(0, 5).map((a) => `<li><a class="item-row" href="${appLink(a)}" style="grid-template-columns:1fr">
-          <span class="nm">${esc(a.company || '기업 미입력')} · ${esc(a.position || a.title || '')}</span>
-          <span class="qbars">${(a.questions || []).slice(0, 4).map((q) => { const n = (q.answer || '').length, lim = q.limit || 0, pct = lim ? Math.min(100, n / lim * 100) : Math.min(100, n / 10);
-            return `<span class="qbar"><span><span class="track"><i class="${lim && n > lim ? 'over' : ''}" style="width:${pct}%"></i></span></span><span>${n}${lim ? '/' + lim : ''}자</span></span>`; }).join('')}</span></a></li>`).join('')}</ul>`
-        : '<p class="note">작성 중인 자기소개서가 없습니다.</p>'}
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>지원 현황</h2><span class="note">지원서 ${apps.length}개</span></div>
-      <div class="status-bars">${STATUSES.map((s) => { const n = apps.filter((a) => (a.status || 'interest') === s.id).length; const max = Math.max(1, apps.length);
-        return `<div class="sbar" style="--c:${STC[s.id]}"><span>${s.name}</span><span class="track"><i style="width:${n / max * 100}%"></i></span><b class="num">${n}</b></div>`; }).join('')}</div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>경험 현황</h2><a class="note" href="mindmap.html">마인드맵 ›</a></div>
-      <p class="note">역량마다 근거가 되는 경험 수입니다. 비어 있는 역량은 아직 증명할 경험이 없다는 뜻입니다.</p>
-      <div class="comp-grid">${COMPETENCIES.map((c) => `<div class="comp-cell ${byComp[c.id] ? 'on' : ''}" title="${esc(c.desc)}"><span>${esc(c.name)}</span><b>${byComp[c.id] || 0}</b></div>`).join('')}</div>
-      ${st.keywords.length ? `<div class="chips">${st.keywords.slice(0, 10).map((k) => `<span class="chip">${esc(k.kw)} <small>${k.count}</small></span>`).join('')}</div>` : ''}
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>기업 분석</h2><a class="note" href="companies.html">ESG 기업 ›</a></div>
-      ${cos.length ? `<ul class="card-list">${cos.slice(0, 6).map((c) => `<li><a class="item-row" style="grid-template-columns:1fr" href="coach/#company=${encodeURIComponent(c.name)}&step=company">
-          <span class="nm">${esc(c.name)}</span><span class="sub">자료 ${(c.sources || []).length}개 · ${c.analysis ? `${c.analysis.ai ? 'AI' : '기본'} 분석 ${new Date(c.analysis.at).toLocaleDateString('ko-KR')}` : '아직 분석 전'}</span></a></li>`).join('')}</ul>`
-        : '<p class="note">아직 모은 기업 자료가 없습니다. 자소서 코치의 "기업 분석"에서 공고·후기·IR·홈페이지를 모아 분석하세요.</p>'}
-    </section>
-  </div>`;
+  const hero = `<section class="tile navy w2 h2" id="hero"><span class="ring" aria-hidden="true"></span>
+    <div class="eyebrow">${today}</div>
+    <h1>${empty ? 'jinromap에 오신 것을<br>환영합니다' : '오늘의 취업 준비'}</h1>
+    <p class="sub" style="margin:0;max-width:40ch">${empty ? 'ESG 기업 찾기부터 공고·기업 분석, 자기소개서, 면접 준비, 경험 정리, 채용 일정까지 한곳에서. 모든 데이터는 이 브라우저에만 저장됩니다.'
+      : next ? `다음 마감은 <b>${esc(next.company || '기업 미입력')}</b> ${ddayLabel(dday(next.deadline))}입니다.` : '다가오는 마감이 없습니다. 관심 공고를 지원서로 만들어 두세요.'}</p>
+    ${empty ? '' : `<div class="big" id="soonCount">${soon.length}<small>7일 안 마감</small></div>`}
+    <div class="cta"><a href="coach/#new=1&step=posting">+ 새 지원서</a><a class="ghost" href="calendar.html">채용 달력</a></div>
+  </section>`;
+
+  const stats = `
+    <a class="tile stat" href="coach/#step=write">${ico('pen')}<div class="num">${writing.length}</div><div class="lbl">작성 중인 지원서</div></a>
+    <a class="tile stat" href="experiences.html">${ico('star')}<div class="num">${exps.length}</div><div class="lbl">정리한 경험 · 역량 ${covered}/14</div></a>`;
+
+  const welcome = empty ? `<section class="tile w2 h2 welcome"><div class="head"><h2>이렇게 시작하세요</h2></div><ol class="steps">
+      <li><a href="experiences.html">경험 정리</a> — 프로젝트·인턴·동아리·봉사 경험을 상황·과제·행동·결과로 적고 역량을 연결하세요.</li>
+      <li><a href="companies.html">ESG 기업</a> — 사회공헌 활동을 보고 관심 기업을 정한 뒤 "+ 지원서 만들기"를 누르세요.</li>
+      <li><a href="coach/#new=1&step=posting">자소서 코치</a> — 공고를 넣으면 요구 역량을 분석하고, 내 경험을 추천하며 자기소개서를 함께 씁니다.</li></ol></section>` : '';
+
+  const deadlines = `<section class="tile w2 h2"><div class="head"><h2>다가오는 마감</h2><a class="more" href="calendar.html">채용 달력 ›</a></div>
+    ${upcoming.length ? `<ul class="rows">${upcoming.slice(0, 5).map((a) => {
+      const n = dday(a.deadline), d = parseDeadline(a.deadline);
+      return `<li><a class="row-a" href="${appLink(a)}"><span class="dd ${n <= 3 ? 'hot' : n <= 7 ? 'warm' : ''}">${ddayLabel(n)}</span>
+        <span class="nm">${esc(a.company || '기업 미입력')} · ${esc(a.title || a.position || '공고')}</span>
+        <span class="sub">${statusName(a.status)} · ${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${a.deadline.slice(11)} · 자소서 ${written(a)}/${(a.questions || []).length}</span></a></li>`;
+    }).join('')}</ul>` : '<p class="note">다가오는 마감이 없습니다. 지원서에 마감일을 넣으면 여기에 모입니다.</p>'}</section>`;
+
+  const drafts = `<section class="tile w2"><div class="head"><h2>작성 중인 자기소개서</h2><a class="more" href="coach/#step=write">자소서 코치 ›</a></div>
+    ${writing.length ? `<ul class="rows">${writing.slice(0, 3).map((a) => `<li><a class="row-a wide" href="${appLink(a)}">
+        <span class="nm">${esc(a.company || '기업 미입력')} · ${esc(a.position || a.title || '')}</span>
+        <span class="qbars">${(a.questions || []).slice(0, 3).map((q) => { const n = (q.answer || '').length, lim = q.limit || 0, pct = lim ? Math.min(100, n / lim * 100) : Math.min(100, n / 10);
+          return `<span class="qbar"><span class="track"><i class="${lim && n > lim ? 'over' : ''}" style="width:${pct}%"></i></span><span>${n}${lim ? '/' + lim : ''}자</span></span>`; }).join('')}</span></a></li>`).join('')}</ul>`
+      : '<p class="note">작성 중인 자기소개서가 없습니다.</p>'}</section>`;
+
+  const status = `<section class="tile w2"><div class="head"><h2>지원 현황</h2><span class="more">지원서 ${apps.length}개</span></div>
+    <div style="display:grid;gap:7px">${STATUSES.map((x) => { const n = apps.filter((a) => (a.status || 'interest') === x.id).length;
+      return `<div class="sbar" style="--c:${STC[x.id]}"><span>${x.name}</span><span class="track"><i style="width:${n / Math.max(1, apps.length) * 100}%"></i></span><b>${n}</b></div>`; }).join('')}</div></section>`;
+
+  const expTile = `<section class="tile w2 h2"><div class="head"><h2>경험 현황</h2><a class="more" href="mindmap.html">마인드맵 ›</a></div>
+    <p class="note">역량마다 근거가 되는 경험 수입니다. 비어 있는 역량은 아직 증명할 경험이 없다는 뜻입니다.</p>
+    <div class="comps">${COMPETENCIES.map((c) => `<div class="comp ${byComp[c.id] ? 'on' : ''}" title="${esc(c.desc)}"><span>${esc(c.name)}</span><b>${byComp[c.id] || 0}</b></div>`).join('')}</div>
+    ${st.keywords.length ? `<div class="kw">${st.keywords.slice(0, 8).map((k) => `<span>${esc(k.kw)} ${k.count}</span>`).join('')}</div>` : ''}</section>`;
+
+  const coTile = `<section class="tile w2"><div class="head"><h2>기업 분석</h2><a class="more" href="companies.html">ESG 기업 ›</a></div>
+    ${cos.length ? `<ul class="rows">${cos.slice(0, 3).map((c) => `<li><a class="row-a wide" href="coach/#company=${encodeURIComponent(c.name)}&step=company">
+        <span class="nm">${esc(c.name)}</span><span class="sub">자료 ${(c.sources || []).length}개 · ${c.analysis ? `${c.analysis.ai ? 'AI' : '기본'} 분석 ${new Date(c.analysis.at).toLocaleDateString('ko-KR')}` : '아직 분석 전'}</span></a></li>`).join('')}</ul>`
+      : '<p class="note">아직 모은 기업 자료가 없습니다. 자소서 코치의 "기업 분석"에서 공고·후기·IR·홈페이지를 모아 분석하세요.</p>'}</section>`;
+
+  const go = (href, k, title, sub) => `<a class="tile go" href="${href}">${ico(k)}<div><b>${title}</b><div class="sub">${sub}</div></div></a>`;
+  const quick = go('companies.html', 'bldg', 'ESG 기업', '사회공헌 292곳') + go('calendar.html', 'cal', '채용 달력', '마감·진행 상태')
+    + go('experiences.html', 'star', '경험 정리', 'STAR·역량 연결') + go('guide-market.html', 'book', '채용 가이드', '시장·문항·실전');
+
+  const backupTile = hasData && (days === null || days >= 14) ? `<section class="tile warn" id="backupTile">${ico('save')}
+    <span class="txt"><b>${days === null ? '아직 백업 파일을 받은 적이 없습니다' : `마지막 백업이 ${days}일 전입니다`}</b>
+    <span class="note">데이터는 이 브라우저에만 있으니 가끔 백업 파일을 받아 두세요.</span></span>
+    <button class="btn" type="button" id="backup2">백업 파일 받기</button></section>` : '';
+
+  $('#home').innerHTML = `<div class="bento">${hero}${empty ? welcome + quick : stats + deadlines + quick.split('</a>').slice(0, 2).join('</a>') + '</a>' + drafts + status + expTile + coTile + quick.split('</a>').slice(2, 4).join('</a>') + '</a>' + backupTile}</div>`;
   const b2 = $('#backup2'); if (b2) b2.onclick = () => openBackup(P, (np) => { P = np; render(); });
 }
 $('#backup').onclick = () => openBackup(P, (np) => { P = np; render(); });

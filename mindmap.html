@@ -6,7 +6,7 @@
 <title>경험 마인드맵 · jinromap</title>
 <meta name="description" content="경험, 키워드, 역량을 마인드맵으로 연결하고 키워드별 경험과 역량을 확인합니다.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d6b5c">
+<meta name="theme-color" content="#1b2f5e">
 <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="jinromap">
@@ -16,11 +16,11 @@
 <link rel="stylesheet" href="assets/base.css">
 <style>
 /* 손그림 마인드맵: 따뜻한 종이 바탕, 파스텔 블록, 굵은 잉크 화살표. 이름과 선이 소속을 알려 주고 색은 가지 묶음만 표시 */
-:root{--paper:#fdfaf3;--ink2:#2b2a28;--hand:var(--font);
+:root{--paper:#ffffff;--ink2:#2b2a28;--hand:var(--font);
   --p-root:#b8a9ec;--p0:#f7b2a8;--p1:#fcd5b0;--p2:#bfe3d7;--p3:#d5ccf5;--p4:#f9e3a3;--p5:#c8def7;
   --p0-soft:#fde3df;--p1-soft:#feeedc;--p2-soft:#e2f3ee;--p3-soft:#ebe6fb;--p4-soft:#fcf1d2;--p5-soft:#e5effb;--tie:#8f7fd6}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1c1b18;--ink2:#ece7dc;--p-root:#9d8ce0;--p0:#e59a8f;--p1:#e9bb8f;--p2:#9ccbbb;--p3:#b7abe8;--p4:#e2c97f;--p5:#a9c5ea;--p0-soft:#f1c8c1;--p1-soft:#f3d9bd;--p2-soft:#c7e4da;--p3-soft:#d6cff3;--p4-soft:#efe0b0;--p5-soft:#cddff4;--tie:#b0a3ee}}
-:root[data-theme="dark"]{--paper:#1c1b18;--ink2:#ece7dc;--p-root:#9d8ce0;--p0:#e59a8f;--p1:#e9bb8f;--p2:#9ccbbb;--p3:#b7abe8;--p4:#e2c97f;--p5:#a9c5ea;--p0-soft:#f1c8c1;--p1-soft:#f3d9bd;--p2-soft:#c7e4da;--p3-soft:#d6cff3;--p4-soft:#efe0b0;--p5-soft:#cddff4;--tie:#b0a3ee}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0f1729;--ink2:#ece7dc;--p-root:#9d8ce0;--p0:#e59a8f;--p1:#e9bb8f;--p2:#9ccbbb;--p3:#b7abe8;--p4:#e2c97f;--p5:#a9c5ea;--p0-soft:#f1c8c1;--p1-soft:#f3d9bd;--p2-soft:#c7e4da;--p3-soft:#d6cff3;--p4-soft:#efe0b0;--p5-soft:#cddff4;--tie:#b0a3ee}}
+:root[data-theme="dark"]{--paper:#0f1729;--ink2:#ece7dc;--p-root:#9d8ce0;--p0:#e59a8f;--p1:#e9bb8f;--p2:#9ccbbb;--p3:#b7abe8;--p4:#e2c97f;--p5:#a9c5ea;--p0-soft:#f1c8c1;--p1-soft:#f3d9bd;--p2-soft:#c7e4da;--p3-soft:#d6cff3;--p4-soft:#efe0b0;--p5-soft:#cddff4;--tie:#b0a3ee}
 .mm{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);height:calc(100vh - env(safe-area-inset-top,0px) - var(--hdr,60px));height:calc(100dvh - env(safe-area-inset-top,0px) - var(--hdr,60px))}
 .stage{position:relative;min-width:0;overflow:hidden;background:var(--paper)}
 .stage svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}

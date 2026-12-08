@@ -6,7 +6,7 @@
 <title>채용 달력 · jinromap</title>
 <meta name="description" content="지원할 공고의 접수 시작일과 마감 일시를 달력으로 관리하고, 자소서 코치의 지원서(공고 분석·자기소개서·면접)와 연결합니다.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d6b5c">
+<meta name="theme-color" content="#1b2f5e">
 <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="jinromap">
@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="assets/base.css">
 <style>
 /* 상태 색: 관심(회색) 작성 중(주황) 제출(청록) 합격(초록) 종료(흐림). 색과 함께 상태 이름을 늘 표시 */
-:root{--st-interest:#5d6b67;--st-writing:#a35a00;--st-submitted:#0d6b5c;--st-passed:#1f7a3d;--st-closed:#9aa6a2;--sun:#b3261e;--sat:#2a5db0}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--st-interest:#93a39e;--st-writing:#f0a64a;--st-submitted:#4fc2ac;--st-passed:#6fcf8f;--st-closed:#5b6864;--sun:#f2867d;--sat:#8fb3f0}}
-:root[data-theme="dark"]{--st-interest:#93a39e;--st-writing:#f0a64a;--st-submitted:#4fc2ac;--st-passed:#6fcf8f;--st-closed:#5b6864;--sun:#f2867d;--sat:#8fb3f0}
+:root{--st-interest:#5a6478;--st-writing:#a35a00;--st-submitted:#1b2f5e;--st-passed:#1f7a3d;--st-closed:#a3acbd;--sun:#b3261e;--sat:#2a5db0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--st-interest:#94a0b8;--st-writing:#f0a64a;--st-submitted:#8eaaf0;--st-passed:#6fcf8f;--st-closed:#4f5b73;--sun:#f2867d;--sat:#8fb3f0}}
+:root[data-theme="dark"]{--st-interest:#94a0b8;--st-writing:#f0a64a;--st-submitted:#8eaaf0;--st-passed:#6fcf8f;--st-closed:#4f5b73;--sun:#f2867d;--sat:#8fb3f0}
 .cal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cal-head h1{margin:0;min-width:150px}
 .cal-head .grow{flex:1}
@@ -133,7 +133,9 @@ function renderLegend() {
   $('#filters').innerHTML = [['active', '진행 중'], ['all', '전체'], ...STATUSES.map(s => [s.id, s.name])]
     .map(([k, n]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${filter === k}">${n}</button>`).join('');
 }
-function matches(p) { return filter === 'all' ? true : filter === 'active' ? !['closed', 'passed'].includes(p.status) : p.status === filter; }
+// 아직 아무것도 적지 않은 빈 지원서(자소서 코치가 처음 만들어 두는 것)는 달력에 보이지 않게
+const blank = p => !p.company && !p.title && !p.deadline && !(p.postingText || '').trim() && !(p.questions || []).some(q => (q.answer || '').trim());
+function matches(p) { if (blank(p)) return false; return filter === 'all' ? true : filter === 'active' ? !['closed', 'passed'].includes(p.status) : p.status === filter; }
 
 function renderList() {
   const items = P.apps.filter(matches).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
